@@ -329,7 +329,7 @@ function viewGym(){
   <div class="hint">🔁 Los ejercicios de cada bloque se hacen <b>en orden, uno seguido del otro</b>. Al terminar el último ejercicio del bloque, descansás <b>1'30" a 2'</b> y volvés a empezar.</div>
   ${actH}${plan.map((p,i)=>`${i===0||plan[i-1].bloque[0]!==p.bloque[0]?`<div class="bh k${esc(p.bloque[0])}">Bloque ${esc(p.bloque[0])}</div>`:''}<div class="ex${regOk(i)?' done':''}"><b class="blk k${esc(p.bloque[0])}">${esc(p.bloque)}</b><div><button class="open" data-ex="${i}" aria-label="Cargar series de ${esc(p.ej)}"><div class="n">${esc(p.ej)}</div><div class="d">${esc([p.series?p.series+'×'+p.reps:'',p.carga,p.desc&&'Pausa '+p.desc,p.nota].filter(Boolean).join(' · '))}</div>${regSum(i)}</button></div>${p.v?`<a class="vid" href="${esc(p.v)}" target="_blank" rel="noopener" aria-label="Ver video de ${esc(p.ej)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span>Video</span></a>`:'<span></span>'}
    <input type="checkbox" class="chk" data-i="${i}" aria-label="${regOk(i)?'Completo':'Cargar series de'} ${esc(p.ej)}" ${regOk(i)?'checked':''}></div>`).join('')}
-  </div><p class="sheet">Planificación de fuerza M19 2027 · ${blocks.length} bloques · pausa 2'30'' a 3'</p>`;
+  </div><p class="sheet">Planificación de fuerza M19 2027 · ${blocks.length} bloques · pausa 1'30" a 2' entre vueltas</p>`;
  shell(inner,hello);
  const $=id=>document.getElementById(id);
  root.querySelectorAll('[data-ses]').forEach(b=>b.onclick=()=>{S.sesSel=b.dataset.ses;setSes(S.sesSel);save();render()});
