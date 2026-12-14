@@ -137,9 +137,11 @@ details.ec summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;a
 details.ec h4{margin:10px 0 4px;font-size:16px}details.ec ol{margin:0;padding-left:22px;font-size:15px}details.ec p{margin:4px 0;color:var(--mute);font-size:15px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .days{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}
-.days button{flex:1 0 74px;border:1.5px solid #d6dbe8;background:#fff;border-radius:14px;padding:8px 6px;font:inherit;color:#0d2a6b;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.days button{flex:1 0 92px;border:1.5px solid #d6dbe8;background:#fff;border-radius:14px;padding:8px 6px;font:inherit;color:#0d2a6b;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
 .days button b{font-size:15px;text-transform:capitalize}.days button span{font-size:13px}.days button small{font-size:11px;color:#5a6380;text-transform:capitalize}
-.days button[aria-pressed="true"]{background:#0d2a6b;border-color:#0d2a6b;color:#fff}.days button[aria-pressed="true"] small{color:#c9d3ee}
+.days button.tc{background:var(--tb);border-color:var(--ts)}
+.days button[aria-pressed="true"]{border-width:3px;box-shadow:0 0 0 2px #0d2a6b;padding:6px 4px}
+.days button[aria-pressed="true"] b{text-decoration:underline;text-underline-offset:3px}
 .days button:disabled{opacity:.5;cursor:default}
 </style>
 </head>
@@ -301,7 +303,7 @@ function viewGym(){
  const tc=SES?' tc tc-'+esc(SES.tipo):'';
  const actH=ec?`<div class="bh k0">Activación</div>${ACTL().map(a=>`<div class="ex${regOk(a.key)?' done':''}"><b class="blk k0">${esc(a.bloque)}</b><div><button class="open" data-ex="${a.key}" aria-label="Cargar series de ${esc(a.ej)}"><div class="n">${esc(a.ej)}</div><div class="d">${esc([a.series?a.series+'×'+a.reps:a.reps&&'Reps '+a.reps].filter(Boolean).join(''))}</div>${regSum(a.key)}</button></div><input type="checkbox" class="chk" data-i="${a.key}" aria-label="${regOk(a.key)?'Completo':'Cargar series de'} ${esc(a.ej)}" ${regOk(a.key)?'checked':''}></div>`).join('')}`:'';
  const busy=S.start||S.stage==='well'||S.stage==='rpe';
- const daysH=PL.length>1?`<div class="days" role="group" aria-label="Elegir día de entrenamiento">${PL.map(x=>{const d=new Date(x.date+'T00:00');return`<button data-ses="${x.date}" aria-pressed="${SES&&SES.date===x.date}"${busy?' disabled':''}><b>${DAYS[d.getDay()]}</b><span>${fmtD(d)}</span><small>${esc(x.tipo)}</small></button>`}).join('')}</div>${busy?'<p class="note" style="margin:-4px 0 12px">Terminá la sesión en curso para cambiar de día.</p>':''}`:'';
+ const daysH=PL.length>1?`<div class="days" role="group" aria-label="Elegir día de entrenamiento">${PL.map(x=>{const d=new Date(x.date+'T00:00');return`<button class="tc tc-${esc(x.tipo)}" data-ses="${x.date}" aria-pressed="${SES&&SES.date===x.date}"${busy?' disabled':''}><b>${['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d.getDay()]}</b><span>${fmtD(d)}</span><small>${esc(x.tipo)}</small></button>`}).join('')}</div>${busy?'<p class="note" style="margin:-4px 0 12px">Terminá la sesión en curso para cambiar de día.</p>':''}`:'';
  const inner=`${nameH}${daysH}${top}${ecH}<div class="card${tc}">${SES?`<span class="tbadge">${esc(SES.tipo)}</span>`:''}<div class="row" style="margin-bottom:6px"><h2 style="font-size:26px">Planificación del día</h2><span class="tag">${ALL().filter(x=>regOk(x.key)).length}/${ALL().length} cargados</span></div>
   <div class="hint">👆 Tocá cada ejercicio y cargá <b>reps, peso y RIR de cada serie</b>. El tilde se marca solo cuando están todas las series completas. Si es peso corporal o por tiempo, poné 0 en peso.</div>
   ${actH}${plan.map((p,i)=>`${i===0||plan[i-1].bloque[0]!==p.bloque[0]?`<div class="bh k${esc(p.bloque[0])}">Bloque ${esc(p.bloque[0])}</div>`:''}<div class="ex${regOk(i)?' done':''}"><b class="blk k${esc(p.bloque[0])}">${esc(p.bloque)}</b><div><button class="open" data-ex="${i}" aria-label="Cargar series de ${esc(p.ej)}"><div class="n">${esc(p.ej)}</div><div class="d">${esc([p.series?p.series+'×'+p.reps:'',p.carga,p.desc&&'Pausa '+p.desc,p.nota].filter(Boolean).join(' · '))}</div>${regSum(i)}</button></div>
