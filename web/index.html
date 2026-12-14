@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Pucará rendimiento</title>
+<meta name="claude:search" content="Sitio web de rendimiento físico para un plantel de rugby, en azul y rojo, con diseño moderno de tarjetas. Muestra la semana de entrenamiento, la planificación de gimnasio y de campo, una tabla y ranking de evaluaciones físicas (CMJ, IMTP, sprints, Yo-Yo, salto horizontal, 1000 m), fichas de jugadores con su evolución y un panel del staff con wellness y carga.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f9,#080c18);--card:light-dark(#ffffff,#111830);--card2:light-dark(#f7f8fc,#0d1426);--ink:light-dark(#0b1530,#edf1fb);--mute:light-dark(#5d6885,#9aa5c2);--line:light-dark(#e3e7f1,#1e2742);--blue:#0d2a6b;--blue2:#1f4fb0;--blue3:#3d6fe0;--red:#d91f2a;--soft:light-dark(#e8eefb,#17213d);--ok:#1f9d61;--warn:#e7a614;--bad:#e0433a;--sh:light-dark(0 8px 24px rgba(13,42,107,.07),0 0 0 transparent)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(28px,3.4vw,38px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+button,select,input{font:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.top{position:sticky;top:0;z-index:20;background:light-dark(rgba(255,255,255,.85),rgba(8,12,24,.85));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Outfit;font-weight:800;font-size:19px;margin-right:auto}
+.brand img{width:38px;height:38px;object-fit:contain}
+.brand small{display:block;font:500 13px Inter;color:var(--mute)}
+.tabs{display:flex;gap:2px;background:var(--soft);padding:4px;border-radius:14px;overflow-x:auto;max-width:100%}
+.tabs a{flex:none;color:var(--mute);text-decoration:none;font-weight:600;font-size:14.5px;padding:9px 14px;border-radius:10px;min-height:40px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(13,42,107,.15)}
+.hero{background:radial-gradient(120% 140% at 100% 0%,#2a5bd0 0%,#13398a 38%,#0a1f52 100%);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-8%;top:-30%;width:40%;height:180%;background:linear-gradient(180deg,rgba(217,31,42,.95),rgba(217,31,42,.6));transform:skewX(-18deg)}
+.hero .wrap{position:relative;z-index:1;padding-block:34px 30px;display:grid;gap:26px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.hero p{margin:0 0 6px;color:#c9d6f5;font-weight:500}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+.hero .crest{width:clamp(84px,11vw,128px);filter:drop-shadow(0 10px 24px rgba(0,0,0,.35))}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.wk div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:12px;min-height:118px;display:flex;flex-direction:column;gap:6px}
+.wk div.today{background:#fff;color:#0b1530;border-color:#fff}
+.wk small{font-size:13px;color:#c9d6f5;font-weight:500}
+.wk .today small{color:#5d6885}
+.wk b{font-family:Outfit;font-size:28px;line-height:1}
+.pill{font-size:13px;font-weight:600;border-radius:8px;padding:4px 8px;line-height:1.25}
+.p-gym{background:rgba(255,255,255,.95);color:var(--blue)}.today .p-gym{background:var(--blue);color:#fff}
+.p-campo{background:var(--blue3);color:#fff}
+.p-partido{background:var(--red);color:#fff}
+.p-off{color:#c9d6f5;padding-left:0}.today .p-off{color:#5d6885}
+main{padding-block:34px 56px}
+section{display:none}section.on{display:block}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.head p{margin:8px 0 0;color:var(--mute);max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--sh)}
+.card .sub{color:var(--mute);font-size:14px;margin:4px 0 12px}
+.ex{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ex b.blk{width:32px;height:32px;border-radius:10px;background:var(--soft);color:light-dark(#1f4fb0,#9db9ff);display:grid;place-items:center;font-family:Outfit;font-size:16px}
+.ex .d{font-size:13.5px;color:var(--mute)}
+.ex .rx{font-family:Outfit;font-weight:700;font-size:18px;white-space:nowrap;background:var(--card2);border-radius:10px;padding:4px 10px}
+.ses{display:grid;grid-template-columns:80px minmax(0,1fr);gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+.ses:first-child{border-top:0;padding-top:4px}
+.ses .dt{border-radius:16px;background:var(--soft);text-align:center;padding:10px 0;align-self:start}
+.ses .dt b{display:block;font-family:Outfit;font-size:30px;line-height:1}
+.ses .dt small{font-size:13px;color:var(--mute);font-weight:600}
+.ses.match .dt{background:var(--red);color:#fff}.ses.match .dt small{color:#fff}
+.ses h3{font-size:22px}
+.meta{color:var(--mute);font-size:14px}
+.tl{display:flex;height:10px;margin-top:12px;gap:3px}
+.tl:empty,.meta:empty{display:none}
+.tl i{display:block;height:100%;border-radius:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+thead th{position:sticky;top:0;background:var(--card);z-index:1}
+thead th:first-child{z-index:2}
+th{font-size:13px;color:var(--mute);font-weight:600}
+th button{background:none;border:0;color:inherit;font-weight:600;cursor:pointer;padding:6px 8px;min-height:36px;border-radius:8px}
+th button[aria-pressed=true]{background:var(--red);color:#fff}
+tbody tr:hover td{background:var(--card2)}
+td a{color:inherit;text-decoration:none;font-weight:600}
+td a:hover{color:var(--blue3)}
+td.best{color:var(--red);font-weight:700}
+td .vc{display:inline-flex;flex-direction:column;align-items:center;line-height:1.2}
+td small.pc{display:block;font-size:10.5px;font-weight:600;color:var(--mute);margin-top:2px;border:0;background:none;padding:0;box-shadow:none;border-radius:0}td small.pc.up{color:var(--ok)}td small.pc.dn{color:var(--bad)}
+.rank{display:grid;gap:8px}
+.rank div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:14.5px}
+.rank div>b{font-family:Outfit;color:var(--mute);font-size:14px}
+.rank div>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .trk{grid-column:2/4;height:8px;border-radius:5px;background:var(--soft);overflow:hidden}
+.rank .trk i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--blue2),var(--blue3))}
+.rank .top .trk i{background:linear-gradient(90deg,#b0151f,var(--red))}
+.rank em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
+.kpi .card{padding:16px 18px}
+.kpi b{display:block;font-family:Outfit;font-size:40px;font-weight:800;line-height:1.05}
+.kpi span{color:var(--mute);font-size:14px}
+.heat td{padding:3px;border:0}
+.heat td.c span{min-width:40px;height:34px;border-radius:10px;color:#fff;font-weight:700;font-size:13.5px;display:grid;place-items:center}
+.heat td:first-child{padding-right:12px;font-size:14px}
+.search{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.search input,.search select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font-size:16px;min-height:48px}
+.search input{flex:1 1 240px}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.pc{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-decoration:none;color:inherit;box-shadow:var(--sh);transition:transform .15s,border-color .15s}
+.pc:hover{transform:translateY(-2px);border-color:var(--blue3)}
+.av{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;font-family:Outfit;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--blue3),var(--blue))}
+.pc b{display:block;line-height:1.25}
+.pc span{font-size:13.5px;color:var(--mute)}
+.badge{margin-left:auto;font-size:13px;font-weight:700;color:light-dark(#1f4fb0,#9db9ff);background:var(--soft);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pc .badge.no{color:var(--mute)}
+.prof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;align-items:start}
+.prof .id{display:grid;gap:14px}
+.prof .av{width:72px;height:72px;border-radius:20px;font-size:26px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.facts div{background:var(--card2);border-radius:14px;padding:10px 12px}
+.facts b{display:block;font-family:Outfit;font-size:24px}
+.facts span{font-size:13px;color:var(--mute)}
+.tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.tcard{background:var(--card2);border-radius:18px;padding:14px 16px}
+.tcard .v{font-family:Outfit;font-size:32px;font-weight:800;line-height:1.1}
+.tcard .v small{font-size:15px;color:var(--mute);font-weight:600;margin-left:4px}
+.spk{position:relative;height:118px;margin-top:10px}
+.spk .pl{position:absolute;left:0;right:0;top:22px;bottom:26px}
+.spk svg{display:block;width:100%;height:100%;overflow:visible}
+.spk i{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--blue3);transform:translate(-50%,-50%)}
+.spk i.last{width:11px;height:11px;background:var(--red)}
+.spk i{cursor:pointer}.spk i::before{content:"";position:absolute;inset:-12px;border-radius:50%}.spk i:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.spk b{position:absolute;transform:translate(-50%,calc(-100% - 7px));font:700 12.5px Outfit,sans-serif;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.spk.many{height:132px;margin-bottom:4px}.spk b.dn{transform:translate(-50%,7px)}.spk span.alt{bottom:-14px}
+.spk span{position:absolute;bottom:0;transform:translateX(-50%);font-size:11.5px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pct{height:8px;border-radius:5px;background:var(--soft);margin-top:10px;overflow:hidden}
+.pct i{display:block;height:100%;background:linear-gradient(90deg,var(--blue2),var(--red))}
+.delta{font-weight:700}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.back{display:inline-flex;align-items:center;gap:6px;color:light-dark(#1f4fb0,#9db9ff);font-weight:600;text-decoration:none;margin-bottom:14px;min-height:44px}
+.flag{display:inline-block;background:light-dark(#fff4d6,#3a2c05);color:light-dark(#7a5600,#f5c84c);font-size:13px;font-weight:600;border-radius:999px;padding:4px 12px;margin-top:10px}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+footer{background:var(--blue);color:#c9d6f5;padding-block:24px;font-size:14px;border-top:5px solid var(--red)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+footer img{width:30px;vertical-align:middle;margin-right:8px}
+@media(max-width:900px){.two,.prof{grid-template-columns:minmax(0,1fr)}.wk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}.ses{grid-template-columns:62px minmax(0,1fr);gap:12px}.hero::after{width:26%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.tc-ajuste{--tb:light-dark(#e2f5e8,#10301f);--ts:#1f9d61;--tt:#fff}.tc-carga{--tb:light-dark(#fff4c7,#33290a);--ts:#f2c200;--tt:#3a2c00}.tc-impacto{--tb:light-dark(#fde1e1,#3a1214);--ts:#d91f2a;--tt:#fff}.tc-descarga{--tb:light-dark(#ddf1fd,#0e2a3a);--ts:#5bb8ec;--tt:#08263a}
+.card.tc{background:var(--tb);border-color:var(--ts)}
+.tbadge{display:inline-block;background:var(--ts);color:var(--tt);font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px;margin-bottom:6px;text-transform:capitalize}
+.wk .pill.tc{background:var(--ts);color:var(--tt)}
+.bk{--bc:light-dark(#111,#e8ecf5)}
+.ex b.blk.bx.bk{color:light-dark(#fff,#111)}
+.b1{--bc:#1f4fb0}.b2{--bc:#d91f2a}.b3{--bc:#0f8a7e}
+.ex b.blk.bx{background:var(--bc);color:#fff}
+.bh{font:700 14px Outfit,sans-serif;color:var(--bc);margin:16px 0 0;display:flex;align-items:center;gap:8px}
+.bh::after{content:"";flex:1;height:3px;border-radius:2px;background:var(--bc);opacity:.3}
+.bh+.ex{border-top:0}
+details.ec{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:6px 0 4px}
+details.ec summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.ec h4{margin:8px 0 4px;font:700 15px Outfit,sans-serif}
+details.ec ol{margin:0 0 6px;padding-left:22px;font-size:14.5px}
+.rctl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}.rctl select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font-size:16px;min-height:48px;flex:1 1 220px}
+#s-perfil{--rb:light-dark(#1f4fb0,#7fa2f5)}
+.rad{display:block;width:100%;max-width:520px;margin:0 auto;height:auto;overflow:visible}.rad .ax{font:600 12.5px Inter,sans-serif;fill:var(--mute)}.rad circle{cursor:default}
+.rleg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:600;margin:10px 0 4px}.rleg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+#rtab td:first-child small{font-weight:400}
+details.ec p{margin:4px 0;font-size:14.5px;color:var(--mute)}
+</style>
+<link rel="icon" href="../icon-192.png">
+</head>
+<body>
+<div class="top"><div class="wrap">
+ <div class="brand"><img src="../escudo.png" alt="Escudo Club Pucará"><div>Pucará Rendimiento<small>Rugby M19 2027</small></div></div>
+ <nav class="tabs" aria-label="Secciones"><a href="#semana">Semana</a><a href="#gimnasio">Gimnasio</a><a href="#campo">Campo</a><a href="#evaluaciones">Evaluaciones</a><a href="#jugadores">Jugadores</a><a href="#perfil">Perfil del jugador</a><a href="#staff">Staff</a></nav>
+</div></div>
+
+<header class="hero"><div class="wrap">
+ <div class="hrow"><div><p id="hsub"></p><h1>Semana de entrenamiento</h1></div><img class="crest" src="../escudo.png" alt=""></div>
+ <div class="wk" id="wk"></div>
+</div></header>
+
+<main class="wrap">
+ <section id="s-semana">
+  <div class="head"><div><h2>Lo que viene</h2><p>Gimnasio, campo y partido en orden. Cada jugador registra su gimnasio desde la app.</p></div></div>
+  <div class="card" id="agenda"></div>
+ </section>
+ <section id="s-gimnasio">
+  <div class="head"><div><h2>Planificación de gimnasio</h2><p>Mesociclo 1 (diciembre 2026 / enero 2027), microciclo 1. Pausa 2'30'' a 3' en fuerza. A la izquierda, bloque y orden; debajo de cada ejercicio, repeticiones por serie y RIR (repeticiones en reserva). Los cluster sets se hacen en microseries con 30" de pausa.</p></div></div>
+  <div class="grid" id="gym"></div>
+ </section>
+ <section id="s-campo">
+  <div class="head"><div><h2>Planificación de campo</h2><p>Cada barra muestra cómo se reparten los minutos de la sesión.</p></div></div>
+  <div class="card" id="campo"></div>
+ </section>
+ <section id="s-evaluaciones">
+  <div class="head"><div><h2>Evaluaciones</h2><p id="esub"></p></div><div class="rctl" style="margin:0;min-width:260px"><select id="emes" aria-label="Mes de evaluación"></select></div></div>
+  <div><div class="card" style="padding:8px"><div class="scroll" style="max-height:660px;overflow-y:auto"><table id="etab"></table></div></div>
+  <div class="card" hidden><h3 id="rtitle"></h3><p class="sub" id="rsub"></p><div class="rank" id="rank"></div></div></div>
+ </section>
+ <section id="s-jugadores">
+  <div id="plist">
+   <div class="head"><div><h2>Jugadores</h2><p id="psub"></p></div></div>
+   <div class="search"><input id="q" type="search" placeholder="Buscar jugador" aria-label="Buscar jugador"><select id="fpos" aria-label="Filtrar por puesto"></select></div>
+   <div class="players" id="players"></div>
+  </div>
+  <div id="pprof"></div>
+ </section>
+ <section id="s-perfil">
+  <div class="head"><div><h2>Perfil del jugador</h2><p>Elegí un jugador y un mes: el radar compara sus resultados de ese mes con el promedio de su puesto. Cada eje va de 0 a 100 según la posición en el plantel (100 es el mejor), así se pueden comparar tests con distintas unidades.</p></div></div>
+  <div class="two"><div class="card"><div class="rctl"><select id="rj" aria-label="Jugador"></select><select id="rm" aria-label="Mes"></select></div><p class="sub" id="rsub2"></p><div id="rbox"></div></div>
+  <div class="card"><h3>Valores del mes</h3><p class="sub">Mejor resultado del mes en cada test.</p><div class="scroll"><table id="rtab"></table></div><p class="note" id="rnote" style="margin-top:10px"></p></div></div>
+ </section>
+ <section id="s-staff">
+  <div class="head"><div><h2>Wellness y carga</h2><p>Promedio diario de wellness (1 a 5) y carga de gimnasio (minutos × RPE) que el plantel carga desde la app.</p><span class="flag">Valores simulados hasta que el plantel empiece a usar la app</span></div></div>
+  <div class="kpi" id="kpi"></div>
+  <div class="two"><div class="card"><h3>Wellness por jugador</h3><p class="sub"><span class="dot" style="background:var(--bad)"></span>menos de 2,8 <span class="dot" style="background:var(--warn);margin-left:10px"></span>hasta 3,6 <span class="dot" style="background:var(--ok);margin-left:10px"></span>bien</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="heat" id="heat"></table></div></div>
+  <div class="card"><h3>Carga semanal de gimnasio</h3><p class="sub">Top 15 · unidades arbitrarias (UA)</p><div class="rank" id="load"></div></div></div>
+ </section>
+ <p class="note">Jugadores y evaluaciones: datos reales de la planilla PRUEBAS DE RENDIMIENTO PUCARÁ (M19 2027). Semana (días, horarios y contenidos): planilla ORGANIZACIÓN SEMANAL. Ejercicios de gimnasio: planilla PLANIFICACIÓN DE FUERZA M19 2027. Wellness y carga: ejemplos hasta conectar las pestañas correspondientes.</p>
+</main>
+<footer><div class="wrap"><span><img src="../escudo.png" alt="">Club Pucará · Área de rendimiento</span><span>Datos: Google Sheets</span></div></footer>
+
+<script src="../datos.js"></script>
+<script src="../plan.js"></script>
+<script src="../semana.js"></script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const DAYS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const today=new Date();today.setHours(0,0,0,0);
+const SEM=window.SEMANA||{};const mon=SEM.lunes?new Date(SEM.lunes+'T00:00'):new Date(2026,11,14);/* Semana 14 al 20 de diciembre 2026, según la planilla ORGANIZACIÓN SEMANAL */
+const dayN=n=>{const d=new Date(mon);d.setDate(mon.getDate()+n);return d};
+const f=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+const fd=x=>x?x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(2,4):'';
+const ini=n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+/* Datos reales: jugadores y tests */
+const DBP=(window.DB&&DB.players)||[],TD=(window.DB&&DB.tests)||{};
+const TESTS=Object.entries(TD).map(([k,t])=>({k,u:t.u,hi:t.hi,d:t.d}));
+const hist=(t,id)=>t.d[id]||[];
+const lastV=(t,id)=>{const a=hist(t,id);return a.length?a[a.length-1]:null};
+const pctl=(t,id)=>{const me=lastV(t,id);if(!me)return null;const all=Object.values(t.d).map(a=>a[a.length-1][1]);const n=all.filter(v=>t.hi?v<=me[1]:v>=me[1]).length;return Math.round(n/all.length*100)};
+const nTests=id=>TESTS.filter(t=>hist(t,id).length).length;
+
+/* Ejemplos: planificación, wellness, carga */
+/* Gimnasio: planilla PLANIFICACIÓN DE FUERZA M19 2027 (plan.js). Días y lugar: ORGANIZACIÓN SEMANAL */
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const PL=window.PLAN||[],CLUB=Object.fromEntries((SEM.gymClub||[1,4]).map(i=>[i,1])),GYM={};
+[0,1,2,4].forEach(i=>{const p=PL.find(x=>x.date===isoD(dayN(i)));GYM[i]={club:CLUB[i],t:p?`Fuerza · ${p.dia}`:'Fuerza',p,ex:p?p.ex:[]}});
+const GYMH=SEM.gymHora||'18:30';
+const CAMPO=SEM.campo||[
+ 
+   {d:1,h:'19:30',t:'Resistencia: HIIT',o:'Intervalos de alta intensidad',parts:[]},
+  {d:3,h:'18:30',t:'Velocidad: ACC+ ACC− COD',o:'Aceleración, desaceleración y cambio de dirección',parts:[]},
+  {d:3,h:'18:50',t:'Resistencia: Fartlek',o:'Carrera continua con cambios de ritmo',parts:[]},
+ 
+];
+const PCOL=['#3d6fe0','#1f4fb0','#0d2a6b','#7f9be0'];
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+const WELL=DBP.map(()=>Array.from({length:7},()=>+(2.2+rnd()*2.7).toFixed(1)));
+const LOAD=DBP.map(()=>Math.round(900+rnd()*1100));
+
+function week(){
+ $('hsub').textContent=`M19 2027 · del ${f(dayN(0))} al ${f(dayN(6))}`;
+ $('wk').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=dayN(i),g=GYM[i],cs=CAMPO.filter(x=>x.d===i);
+  return`<div class="${+d===+today?'today':''}"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b>
+  ${g?`<span class="pill ${g.club?'p-campo':'p-gym'}${g.p?' tc tc-'+esc(g.p.tipo):''}">Gimnasio · ${esc(g.t)}${g.p?' · '+esc(g.p.tipo):''}${g.club?' '+GYMH:''}</span>`:''}${cs.map(c=>`<span class="pill ${c.m?'p-partido':'p-campo'}">Campo · ${esc(c.t)} ${esc(c.h)}</span>`).join('')}${!g&&!cs.length?'<span class="pill p-off">Descanso</span>':''}</div>`}).join('');
+}
+function agenda(){
+ const it=[];
+ for(let i=0;i<7;i++){if(GYM[i])it.push({i,k:'Gimnasio',t:GYM[i].t,o:GYM[i].ex.length?GYM[i].ex.length+' ejercicios':'Ejercicios a definir',h:GYM[i].club?'En el club · '+GYMH:'Por su cuenta'});CAMPO.filter(x=>x.d===i).forEach(c=>it.push({i,k:c.m?'Partido':'Campo',t:c.t,o:c.o,h:c.h+(c.l?' · '+c.l:''),m:c.m}))}
+ $('agenda').innerHTML=it.map(x=>{const d=dayN(x.i);return`<div class="ses${x.m?' match':''}"><div class="dt"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div><div><div class="meta">${x.k} · ${esc(x.h)}</div><h3>${esc(x.t)}</h3><div>${esc(x.o)}</div></div></div>`}).join('');
+}
+function gym(){
+ $('gym').innerHTML=Object.entries(GYM).map(([i,g])=>{const d=dayN(+i),p=g.p;return`<div class="card${p?' tc tc-'+esc(p.tipo):''}">${p?`<span class="tbadge">${esc(p.tipo)}</span>`:''}<h3>${DAYS[d.getDay()]} ${f(d)}</h3><p class="sub">${esc(g.t)}${p?' · microciclo de '+esc(p.tipo):''} · ${g.club?'En el club '+GYMH:'Por su cuenta'}</p>${p&&p.ec?`<details class="ec"><summary>Entrada en calor · rolo y movilidad</summary>${p.ec.pre.map(x=>`<p>${esc(x)}</p>`).join('')}<h4>${esc(p.ec.mov.t)}</h4><ol type="A">${p.ec.mov.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${p.ec.post.length?`<p>Al terminar la sesión: ${esc(p.ec.post.join(', ').toLowerCase())}</p>`:''}</details><div class="bh bk">Activación</div>${p.ec.act.i.map((x,n)=>{const m=x.match(/^(.*?)\s+(x\s?\S.*)$/i),ns=(p.ec.act.t.match(/\d+/)||[''])[0];return`<div class="ex"><b class="blk bx bk">${n+1}</b><div><div>${esc(m?m[1]:x)}</div>${m?`<div class="d">Reps ${esc(m[2].replace(/^x\s?/i,''))}</div>`:''}</div><div class="rx" style="background:var(--card)">${ns?esc(ns)+' series':''}</div></div>`}).join('')}`:''}${g.ex.map((e,j)=>`${j===0||g.ex[j-1].k[0]!==e.k[0]?`<div class="bh b${esc(e.k[0])}">Bloque ${esc(e.k[0])}</div>`:''}<div class="ex"><b class="blk bx b${esc(e.k[0])}">${esc(e.k)}</b><div><div>${esc(e.n)}</div><div class="d">${esc([e.s?`${e.t?'Tiempo':'Reps'} ${e.r}`:'Según indicación',e.rir,e.pat&&`Cluster por serie: ${e.pat}`].filter(Boolean).join(' · '))}</div>${e.note?`<div class="d">${/^CLUSTER/i.test(e.note)?'':'+ '}${esc(e.note)}</div>`:''}</div><div class="rx">${e.s?e.s+' series':'·'}</div></div>`).join('')}${g.ex.length?'':'<p class="meta">Ejercicios a definir.</p>'}</div>`}).join('');
+}
+function campo(){
+ $('campo').innerHTML=CAMPO.map(c=>{const d=dayN(c.d),tot=c.parts.reduce((a,p)=>a+p[1],0);
+  return`<div class="ses${c.m?' match':''}"><div class="dt"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div><div><div class="meta">${esc(c.h)}${c.l?' · '+esc(c.l):''}${tot?' · '+tot+' min':''}</div><h3>${esc(c.t)}</h3><div>${esc(c.o)}</div>
+  <div class="tl">${c.parts.map((p,j)=>`<i style="width:${p[1]/tot*100}%;background:${c.m?'var(--red)':PCOL[j%4]}"></i>`).join('')}</div>
+  <div class="meta" style="margin-top:8px">${c.parts.map(p=>`${esc(p[0])} ${p[1]}'`).join(' · ')}</div></div></div>`}).join('');
+}
+
+/* Evaluaciones */
+let sortT=0;
+function evals(){
+ const ES=$('emes');if(!ES.options.length){const ms=[...new Set(TESTS.flatMap(t=>Object.values(t.d).flat().map(x=>(x[0]||'').slice(0,7))).filter(Boolean))].sort().reverse();
+  ES.innerHTML='<option value="">Última toma de cada jugador</option>'+ms.map(m=>{const n=DBP.filter(p=>TESTS.some(t=>hist(t,p.id).some(x=>x[0]&&x[0].startsWith(m)))).length;return`<option value="${m}">${mname(m)} (${n} jugadores)</option>`}).join('');ES.onchange=evals}
+ const EM=ES.value,gv=(t,id)=>{if(!EM)return lastV(t,id);const a=hist(t,id).filter(x=>x[0]&&x[0].startsWith(EM));if(!a.length)return null;return a.reduce((b,x)=>(t.hi?x[1]>b[1]:x[1]<b[1])?x:b)};
+ const L=DBP.filter(p=>TESTS.some(t=>gv(t,p.id)));
+ const best=TESTS.map(t=>{const v=L.map(p=>gv(t,p.id)).filter(Boolean).map(x=>x[1]);return t.hi?Math.max(...v):Math.min(...v)});
+ const T=TESTS[sortT],val=p=>{const l=gv(T,p.id);return l?l[1]:null};
+ const S=[...L].sort((a,b)=>{const va=val(a),vb=val(b);if(va===null)return 1;if(vb===null)return -1;return T.hi?vb-va:va-vb});
+ $('esub').textContent=EM?`${mname(EM)}: ${L.length} jugadores evaluados. Mejor resultado del mes en cada test.`:`${L.length} de ${DBP.length} jugadores tienen al menos un test. Última toma de cada test, con el mejor intento del día.`;$('esub').textContent+=` Entre paréntesis: % de cambio comparado con su test anterior (verde mejoró, rojo empeoró).`;$('esub').textContent+=` Tocá un test para ordenar y un nombre para ver su ficha.`;
+ $('etab').innerHTML=`<thead><tr><th>Jugador</th>${TESTS.map((t,k)=>`<th><button data-t="${k}" aria-pressed="${k===sortT}">${esc(t.k)} <small>${esc(t.u)}</small></button></th>`).join('')}</tr></thead><tbody>${S.map(p=>`<tr><td><a href="#jugador-${p.id}">${esc(p.n)}</a></td>${TESTS.map((t,k)=>{const l=gv(t,p.id),a=hist(t,p.id),ix=l?a.indexOf(l):-1,pr=ix>0?a[ix-1]:null,pc=pr&&pr[1]?(l[1]-pr[1])/pr[1]*100:null,ok=pc!==null&&(t.hi?pc>0:pc<0);return`<td class="${l&&l[1]===best[k]?'best':''}" title="${l?fd(l[0]):''}${pr?' vs '+fd(pr[0]):''}"><span class="vc">${l?l[1]:'·'}${pc!==null?`<small class="pc ${Math.abs(pc)<0.05?'':ok?'up':'dn'}">(${pc>0?'+':''}${pc.toFixed(1).replace('.',',')}%)</small>`:''}</span></td>`}).join('')}</tr>`).join('')}</tbody>`;
+ $('etab').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{sortT=+b.dataset.t;evals()});
+ const R=S.filter(p=>val(p)!==null),vs=R.map(val),mx=Math.max(...vs),mn=Math.min(...vs);
+ $('rtitle').textContent=`Top 15 · ${T.k}`;$('rsub').textContent=`${R.length} evaluados · ${T.hi?'más es mejor':'menos tiempo es mejor'}`;
+ $('rank').innerHTML=R.slice(0,15).map((p,j)=>{const v=val(p),w=T.hi?v/mx*100:mn/v*100;return`<div class="${j===0?'top':''}"><b>${j+1}</b><span>${esc(p.n)}</span><em>${v} ${esc(T.u)}</em><div class="trk"><i style="width:${Math.max(6,(w-60)/40*100)}%"></i></div></div>`}).join('');
+}
+
+/* Jugadores */
+function plist(){
+ const poss=[...new Set(DBP.map(p=>p.pos).filter(Boolean))].sort();
+ if(!$('fpos').options.length)$('fpos').innerHTML='<option value="">Todos los puestos</option>'+poss.map(p=>`<option>${esc(p)}</option>`).join('');
+ const q=$('q').value.trim().toLowerCase(),fp=$('fpos').value;
+ const L=DBP.filter(p=>(!q||p.n.toLowerCase().includes(q))&&(!fp||p.pos===fp));
+ $('psub').textContent=`${DBP.length} jugadores en DATOS DE JUGADORES M19 2027. Tocá uno para ver su ficha y evolución.`;
+ $('players').innerHTML=L.map(p=>{const n=nTests(p.id);return`<a class="pc" href="#jugador-${p.id}"><div class="av">${esc(ini(p.n))}</div><div><b>${esc(p.n)}</b><span>${esc(p.pos||'Sin puesto')}</span></div><span class="badge${n?'':' no'}">${n?n+' tests':'sin tests'}</span></a>`}).join('')||'<p class="meta">No hay jugadores con ese filtro.</p>';
+}
+function spark(t,a){
+ if(a.length<2)return'';
+ const vs=a.map(x=>x[1]),mx=Math.max(...vs),mn=Math.min(...vs),r=mx-mn||1,n=a.length,lg=n<=4;
+ const pts=a.map((x,i)=>[(lg?10:6)+i*(lg?80:88)/(n-1),6+(t.hi?(mx-x[1]):(x[1]-mn))/r*88]);
+ const m=n>6;return`<div class="spk${m?' many':''}"><div class="pl"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--blue3)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>${pts.map((p,i)=>`<i class="${i===n-1?'last':''}" data-i="${i}" role="button" tabindex="0" aria-label="Ver ${fd(a[i][0])}: ${a[i][1]}" style="left:${p[0]}%;top:${p[1]}%"></i><b class="${m&&i%2&&p[1]<80?'dn':''}" style="left:${p[0]}%;top:${p[1]}%">${a[i][1]}</b>`).join('')}</div>${pts.map((p,i)=>`<span class="${m&&i%2?'alt':''}" style="left:${p[0]}%">${lg?fd(a[i][0]):fd(a[i][0]).slice(0,5)}</span>`).join('')}</div>`;
+}
+function tHead(t,a,k){
+ const l=a[k],pr=k>0?a[k-1]:null,dif=pr?l[1]-pr[1]:null,good=dif===null?null:t.hi?dif>0:dif<0;
+ const all=Object.values(t.d).map(x=>x[x.length-1][1]),pc=Math.round(all.filter(v=>t.hi?v<=l[1]:v>=l[1]).length/all.length*100);
+ return`<div class="th"><div class="meta" style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--ink)">${esc(t.k)}</b><span>${k<a.length-1?'Toma del ':''}${fd(l[0])}</span></div><div class="v">${l[1]}<small>${esc(t.u)}</small></div>
+   <div class="meta">${dif===null?'Primera toma':`<span class="delta ${good?'up':'dn'}">${dif>0?'+':''}${+dif.toFixed(2)}</span> vs ${fd(pr[0])}`} · percentil ${pc}</div>
+   <div class="pct"><i style="width:${pc}%"></i></div></div>`;
+}
+function prof(id){
+ const p=DBP.find(x=>String(x.id)===id);if(!p){$('pprof').innerHTML='<p>No encontramos ese jugador.</p>';return}
+ const T=TESTS.filter(t=>hist(t,p.id).length);
+ $('pprof').innerHTML=`<a class="back" href="#jugadores">← Todos los jugadores</a>
+ <div class="prof"><div class="card id"><div class="av">${esc(ini(p.n))}</div><div><h2 style="font-size:30px">${esc(p.n)}</h2><p class="meta" style="margin:6px 0 0">${esc(p.pos||'Sin puesto')}${p.pos2?' · alternativo '+esc(p.pos2):''}</p></div>
+  <div class="facts"><div><b>${p.peso??'·'}</b><span>kg</span></div><div><b>${p.alt??'·'}</b><span>cm</span></div><div><b>${T.length}</b><span>tests con datos</span></div><div><b>${T.reduce((a,t)=>a+hist(t,p.id).length,0)}</b><span>tomas en total</span></div></div></div>
+ <div class="card"><h3>Evaluaciones</h3><p class="sub">Último valor, cambio contra la toma anterior y posición en el plantel (percentil: 100 es el mejor).</p>
+  ${T.length?`<div class="tests">${T.map(t=>{const a=hist(t,p.id);return`<div class="tcard" data-k="${esc(t.k)}">${tHead(t,a,a.length-1)}${spark(t,a)}</div>`}).join('')}</div>`:'<p>Todavía no tiene evaluaciones en la planilla, o su nombre figura distinto en las pestañas de tests.</p>'}
+ </div></div>`;
+ $('pprof').querySelectorAll('.tcard').forEach(c=>{const t=TESTS.find(x=>x.k===c.dataset.k),a=hist(t,p.id);
+  c.querySelectorAll('.spk i[data-i]').forEach(d=>{const go=()=>{c.querySelector('.th').outerHTML=tHead(t,a,+d.dataset.i);c.querySelectorAll('.spk i').forEach(x=>x.classList.toggle('last',x===d))};d.onclick=go;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})});
+}
+
+/* Radar: jugador vs promedio del puesto, mes elegido */
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const mname=m=>MES[+m.slice(5,7)-1]+' '+m.slice(0,4);
+const bestIn=(t,id,m)=>{const v=hist(t,id).filter(x=>x[0]&&x[0].startsWith(m)).map(x=>x[1]);return v.length?(t.hi?Math.max(...v):Math.min(...v)):null};
+const POOL={};TESTS.forEach(t=>{POOL[t.k]=Object.values(t.d).flat().map(x=>x[1])});
+const score=(t,v)=>{const P=POOL[t.k];return Math.round(P.filter(x=>t.hi?x<=v:x>=v).length/P.length*100)};
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const r2=v=>Math.round(v*100)/100;
+function radarInit(){
+ const L=DBP.filter(p=>nTests(p.id)).sort((a,b)=>a.n.localeCompare(b.n));
+ $('rj').innerHTML=L.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');
+ $('rj').onchange=()=>{radarMonths();radar()};$('rm').onchange=radar;
+ radarMonths();radar();
+}
+function radarMonths(){
+ const id=+$('rj').value,ms=[...new Set(TESTS.flatMap(t=>hist(t,id).map(x=>(x[0]||'').slice(0,7))).filter(Boolean))].sort().reverse();
+ const cnt=m=>TESTS.filter(t=>bestIn(t,id,m)!==null).length;
+ $('rm').innerHTML=ms.map(m=>`<option value="${m}">${mname(m)} (${cnt(m)} test${cnt(m)===1?'':'s'})</option>`).join('');
+ const d=ms.find(m=>cnt(m)>=3);if(d)$('rm').value=d;
+}
+function radar(){
+ const id=+$('rj').value,m=$('rm').value,p=DBP.find(x=>x.id===id);if(!p||!m){$('rbox').innerHTML='';return}
+ const mates=DBP.filter(x=>x.id!==id&&(!p.pos||x.pos===p.pos)),grp=p.pos?'Promedio '+p.pos:'Promedio del plantel';
+ const rows=TESTS.map(t=>{const v=bestIn(t,id,m);if(v===null)return null;
+  let pv=mates.map(x=>bestIn(t,x.id,m)).filter(x=>x!==null),fb=false;
+  if(!pv.length){pv=mates.map(x=>lastV(t,x.id)).filter(Boolean).map(x=>x[1]);fb=true}
+  const a=pv.length?avg(pv):null;return{t,v,a,n:pv.length,fb,sv:score(t,v),sa:a===null?null:score(t,a)}}).filter(Boolean);
+ $('rsub2').textContent=`${p.pos?p.pos+' · '+mates.length+' compañeros de puesto':'Sin puesto cargado: se compara con el plantel'} · ${mname(m)}`;
+ const S=340,C=S/2,R=112,N=rows.length;
+ const pt=(i,s)=>{const an=-Math.PI/2+i*2*Math.PI/N,rr=R*s/100;return[C+rr*Math.cos(an),C+rr*Math.sin(an)]};
+ const poly=k=>rows.map((r,i)=>pt(i,r[k]??0).map(x=>x.toFixed(1)).join(',')).join(' ');
+ let svg='';
+ if(N>=3){
+  svg=`<svg viewBox="-40 -6 ${S+80} ${S+12}" class="rad" role="img" aria-label="Radar de ${esc(p.n)} contra el promedio de su puesto">
+  ${[25,50,75,100].map(s=>`<polygon points="${rows.map((_,i)=>pt(i,s).join(',')).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join('')}
+  ${rows.map((r,i)=>{const e=pt(i,100),l=pt(i,118),an=Math.cos(-Math.PI/2+i*2*Math.PI/N);return`<line x1="${C}" y1="${C}" x2="${e[0]}" y2="${e[1]}" stroke="var(--line)"/><text x="${l[0]}" y="${l[1]}" text-anchor="${Math.abs(an)<.2?'middle':an>0?'start':'end'}" dominant-baseline="middle" class="ax">${esc(r.t.k)}</text>`}).join('')}
+  ${rows.some(r=>r.sa!==null)?`<polygon points="${poly('sa')}" fill="var(--rb)" fill-opacity=".14" stroke="var(--rb)" stroke-width="2" stroke-linejoin="round"/>`:''}
+  <polygon points="${poly('sv')}" fill="var(--red)" fill-opacity=".16" stroke="var(--red)" stroke-width="2" stroke-linejoin="round"/>
+  ${rows.map((r,i)=>(r.sa!==null?`<circle cx="${pt(i,r.sa)[0]}" cy="${pt(i,r.sa)[1]}" r="4" fill="var(--rb)" stroke="var(--card)" stroke-width="2"><title>${esc(r.t.k)} · ${esc(grp.toLowerCase())} ${r2(r.a)} ${esc(r.t.u)} (percentil ${r.sa})</title></circle>`:'')+`<circle cx="${pt(i,r.sv)[0]}" cy="${pt(i,r.sv)[1]}" r="5" fill="var(--red)" stroke="var(--card)" stroke-width="2"><title>${esc(r.t.k)} · ${esc(p.n)} ${r.v} ${esc(r.t.u)} (percentil ${r.sv})</title></circle>`).join('')}
+  </svg>`;
+ }else svg=`<p class="meta" style="padding:30px 0">En ${mname(m)} tiene ${N} test${N===1?'':'s'}; el radar necesita al menos 3. Mirá la tabla o elegí otro mes.</p>`;
+ $('rbox').innerHTML=`<div class="rleg"><span><i style="background:var(--red)"></i>${esc(p.n)}</span><span><i style="background:var(--rb)"></i>${esc(grp)}</span></div>${svg}`;
+ $('rtab').innerHTML=`<thead><tr><th>Test</th><th>Jugador</th><th>${p.pos?'Prom. puesto':'Prom. plantel'}</th><th>Dif.</th></tr></thead><tbody>${rows.map(r=>{const d=r.a===null?null:r.v-r.a,g=d!==null&&(r.t.hi?d>=0:d<=0);return`<tr><td>${esc(r.t.k)} <small class="meta">${esc(r.t.u)}</small></td><td><b>${r.v}</b></td><td>${r.a===null?'·':r2(r.a)+(r.fb?'*':'')}</td><td class="delta ${d===null?'':g?'up':'dn'}">${d===null?'·':(d>0?'+':'')+r2(d)}</td></tr>`}).join('')}</tbody>`;
+ $('rnote').textContent=rows.some(r=>r.fb)?'* Nadie de la comparación tiene ese test en el mes elegido: se usa el último valor de cada uno.':'';
+}
+
+/* Staff (simulado) */
+function staff(){
+ const col=s=>s<2.8?'var(--bad)':s<3.6?'var(--warn)':'var(--ok)';
+ const td=(today.getDay()+6)%7,I=DBP.map((p,i)=>i);
+ const hoy=I.map(i=>WELL[i][td]),red=hoy.filter(s=>s<2.8).length;
+ $('kpi').innerHTML=`<div class="card"><b>${DBP.length}</b><span>jugadores en el plantel</span></div><div class="card"><b style="color:var(--bad)">${red}</b><span>en rojo hoy</span></div><div class="card"><b>${(hoy.reduce((a,b)=>a+b,0)/hoy.length).toFixed(1)}</b><span>wellness promedio hoy</span></div><div class="card"><b>${Math.round(LOAD.reduce((a,b)=>a+b,0)/LOAD.length)}</b><span>UA promedio de la semana</span></div>`;
+ const order=[...I].sort((a,b)=>WELL[a][td]-WELL[b][td]);
+ $('heat').innerHTML=`<thead><tr><th>Jugador</th>${[0,1,2,3,4,5,6].map(i=>`<th style="text-align:center">${DAYS[dayN(i).getDay()]}</th>`).join('')}</tr></thead><tbody>${order.map(i=>`<tr><td>${esc(DBP[i].n)}</td>${WELL[i].map((s,k)=>`<td class="c">${k<=td?`<span style="background:${col(s)}">${s}</span>`:''}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ const lo=[...I].sort((a,b)=>LOAD[b]-LOAD[a]).slice(0,15),mx=LOAD[lo[0]];
+ $('load').innerHTML=lo.map((i,j)=>`<div class="${j===0?'top':''}"><b>${j+1}</b><span>${esc(DBP[i].n)}</span><em>${LOAD[i]}</em><div class="trk"><i style="width:${LOAD[i]/mx*100}%"></i></div></div>`).join('');
+}
+
+const SECS=['semana','gimnasio','campo','evaluaciones','jugadores','perfil','staff'];
+function route(){
+ const h=location.hash.slice(1),pm=h.match(/^jugador-(\d+)$/),s=pm?'jugadores':SECS.includes(h)?h:'semana';
+ SECS.forEach(k=>$('s-'+k).classList.toggle('on',k===s));
+ document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+s?'page':'false'));
+ $('plist').hidden=!!pm;
+ if(pm)prof(pm[1]);else $('pprof').innerHTML='';
+}
+$('q').addEventListener('input',plist);$('fpos').addEventListener('change',plist);
+addEventListener('hashchange',route);
+week();agenda();gym();campo();evals();plist();radarInit();staff();route();
+}
+</script>
+</body>
+</html>
