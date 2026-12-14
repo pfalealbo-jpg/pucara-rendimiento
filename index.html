@@ -307,7 +307,7 @@ function viewGym(){
  if($('wgo'))$('wgo').onclick=()=>{
   draft.com=$('wcom').value;
   if(Q.some(([k])=>!draft[k])){$('werr').textContent='Respondé todas las preguntas';return}
-  S.wlog.unshift({fecha:iso(today),hora:new Date().toISOString(),...draft});
+  S.wlog.unshift({u:S.user,fecha:iso(today),hora:new Date().toISOString(),...draft});
   S.stage=null;S.start=Date.now();S.done=ALL().map(x=>x.key).filter(regOk);save();render();toast('Wellness guardado. ¡A entrenar!');
  };
  if($('snd'))$('snd').onclick=sendNow;
@@ -316,7 +316,7 @@ function viewGym(){
  if($('rgo'))$('rgo').onclick=()=>{
   if(!rpe){$('rerr').textContent='Elegí un valor';return}
   const min=Math.max(1,Math.round(S.lastDur/60000));
-  S.log.unshift({fecha:iso(today),ini:new Date(S.lastStart).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),min,rpe,hechos:S.done.length,nombre:S.user==='libre'?S.libreName||'':me().n,series:S.reg[regKey()]||{}});
+  S.log.unshift({u:S.user,fecha:iso(today),ini:new Date(S.lastStart).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),min,rpe,hechos:S.done.length,nombre:S.user==='libre'?S.libreName||'':me().n,series:S.reg[regKey()]||{}});
   S.send=formLink(S.log[0],S.wlog.find(w=>w.fecha===iso(today)),S.reg[regKey()]);setTimeout(sendNow,300);
   S.stage=null;save();render();toast('Sesión guardada');
  };
@@ -429,17 +429,20 @@ function viewEval(){
 
 /* ===== Historial ===== */
 function viewHist(){
- const ses=[...S.log,{fecha:iso(addD(-2)),ini:'18:12',min:64,rpe:7,ej:1},{fecha:iso(addD(-4)),ini:'18:02',min:55,rpe:6,ej:1},{fecha:iso(addD(-7)),ini:'17:55',min:68,rpe:8,ej:1}];
+ const mine=s=>s.u?s.u===S.user:(S.user!=='libre'&&s.nombre===me().n);
+ const desde=iso(addD(-6));
+ const ses=S.log.filter(s=>mine(s)&&s.fecha>=desde);
+ const nw=S.wlog.filter(w=>mine(w)&&w.fecha>=desde).length;
+ if(!ses.length){shell(`<div class="card"><p style="margin:0">Todavía no registraste sesiones de gimnasio en los últimos 7 días. Cuando termines una sesión y cargues el RPE, aparece acá.</p></div>`,`<p>Últimos 7 días</p><h1>Sin sesiones todavía</h1>`);return}
  const tot=ses.reduce((a,s)=>a+s.min*s.rpe,0);
  const mx=Math.max(...ses.map(s=>s.min*s.rpe));
- const hello=`<p>Últimos 7 días</p><h1>${ses.length} sesiones · ${tot} UA de carga</h1>`;
+ const hello=`<p>Últimos 7 días</p><h1>${ses.length} ${ses.length===1?'sesión':'sesiones'} · ${tot} UA de carga</h1>`;
  const inner=`<div class="stats"><div class="card"><div class="big">${Math.round(ses.reduce((a,s)=>a+s.min,0)/ses.length)}</div><div class="mute">min promedio</div></div>
   <div class="card"><div class="big">${(ses.reduce((a,s)=>a+s.rpe,0)/ses.length).toFixed(1)}</div><div class="mute">RPE promedio</div></div>
-  <div class="card"><div class="big">${S.wlog.length}</div><div class="mute">wellness tuyos</div></div></div>
+  <div class="card"><div class="big">${nw}</div><div class="mute">wellness tuyos</div></div></div>
   <div class="card"><h2 style="font-size:24px;margin-bottom:6px">Sesiones de gimnasio</h2>${ses.map(s=>{const d=new Date(s.fecha+'T00:00');return`<div class="ev"><div class="row"><b>${DAYS[d.getDay()]} ${fmtD(d)} · ${esc(s.ini)}</b><span class="mute">${s.min} min · RPE ${s.rpe}</span></div>
   <div class="bars"><div class="${s.ej?'':'me'}"><span>Carga</span><i style="width:${Math.round(s.min*s.rpe/mx*100)}%"></i><em>${s.min*s.rpe}</em></div></div></div>`}).join('')}
-  <p class="note">Carga = minutos × RPE (unidades arbitrarias). Las sesiones anteriores son de ejemplo.</p></div>
-  <p class="sheet">Se escribe en las pestañas Sesiones_Gym y Wellness</p>`;
+  <p class="note">Carga = minutos × RPE (unidades arbitrarias). Se muestran las sesiones registradas en este celular.</p></div>`;
  shell(inner,hello);
 }
 
