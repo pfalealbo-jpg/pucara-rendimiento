@@ -260,7 +260,7 @@ function viewLogin(){
   if(j.id==='libre')ok=dni==='00000000';
   else{er.textContent='Verificando…';try{const r=await fetch(SEND_URL+'?login=1&n='+encodeURIComponent(j.n)+'&dni='+dni);const x=await r.json();ok=!!x.ok}catch(x){er.textContent='No hay conexión. Probá de nuevo.';return}}
   if(!ok){er.textContent='El DNI no coincide con el jugador';return}
-  S.user=j.id;S.h=j.n;S.tab='gym';save();render();
+  S.user=j.id;S.h=j.n;S.dni=dni;S.tab='gym';save();render();
  });
 }
 
@@ -371,7 +371,7 @@ function formLink(L,W,reg){
  const it=ALL(),s=[];
  Object.entries(reg||{}).forEach(([k,r])=>{const x=it.find(i=>i.key===String(k)),cod=x?(x.act?'Act '+x.bloque:x.bloque):'',ej=x?x.ej:r.ej;
   if(r.tick){const rp=String(x&&x.reps||'').split(' ')[0].split('-'),n=(x&&x.series)||rp.length||1;for(let k=0;k<n;k++)s.push([cod,ej,k+1,((rp.length===1?rp[0]:rp[k])||'').match(/^\d+/)?.[0]||'',0,'','Sí',k===0?r.msg||'':''])}else r.sets.forEach((q,n)=>s.push([cod,ej,n+1,q.reps,q.kg,q.rir,'',n===0?r.msg||'':'']))});
- const d={id:(S.user||'')+'-'+L.fecha+'-'+L.ini,f:L.fecha,j:L.nombre,dia:SES?SES.dia:'',tipo:SES?SES.tipo:'',ini:L.ini,min:L.min,rpe:L.rpe,hc:L.hechos,tot:ALL().length,s,
+ const d={k:S.dni||'',jn:me()?me().n:'',id:(S.user||'')+'-'+L.fecha+'-'+L.ini,f:L.fecha,j:L.nombre,dia:SES?SES.dia:'',tipo:SES?SES.tipo:'',ini:L.ini,min:L.min,rpe:L.rpe,hc:L.hechos,tot:ALL().length,s,
   w:W?{hora:new Date(W.hora).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),sueno:['<5','5-6','6-7','7-8','+8'][W.sueno-1],cal:W.cal,fat:W.fat,dol:W.dol,est:W.est,animo:W.animo,zonas:W.dolZ.join(', '),com:W.com}:null};
  const b=new TextEncoder().encode(JSON.stringify(d));let bin='';b.forEach(x=>bin+=String.fromCharCode(x));
  return SEND_URL+'?d='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -488,7 +488,7 @@ function viewHist(){
 
 function render(){
  if(!S.user)return viewLogin();
- if(!me()||me().n!==S.h){S.user=null;S.h=null;save();return viewLogin()}
+ if(!me()||me().n!==S.h||!S.dni){S.user=null;S.h=null;save();return viewLogin()}
  ({gym:viewGym,campo:viewCampo,eval:viewEval,hist:viewHist}[S.tab]||viewGym)();
 }
 render();
