@@ -136,6 +136,11 @@ textarea,input,select{font:inherit;font-size:16px;width:100%;border:2px solid va
 details.ec summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;font-family:"Barlow Condensed";font-size:24px}
 details.ec h4{margin:10px 0 4px;font-size:16px}details.ec ol{margin:0;padding-left:22px;font-size:15px}details.ec p{margin:4px 0;color:var(--mute);font-size:15px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.days{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}
+.days button{flex:1 0 74px;border:1.5px solid #d6dbe8;background:#fff;border-radius:14px;padding:8px 6px;font:inherit;color:#0d2a6b;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.days button b{font-size:15px;text-transform:capitalize}.days button span{font-size:13px}.days button small{font-size:11px;color:#5a6380;text-transform:capitalize}
+.days button[aria-pressed="true"]{background:#0d2a6b;border-color:#0d2a6b;color:#fff}.days button[aria-pressed="true"] small{color:#c9d3ee}
+.days button:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
@@ -175,13 +180,16 @@ const SHEET={
  ]
 };
 const PL=(window.PLAN||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
-const SES=PL.find(x=>x.date>=iso(today))||PL[PL.length-1]||null;
-if(SES)SHEET.Plan_Gimnasio=SES.ex.map(e=>({nc:e.nc||0,bloque:e.k,ej:e.n,series:e.s,reps:e.r,carga:e.rir,desc:'',nota:[e.pat&&'Cluster por serie: '+e.pat,e.note?(/^CLUSTER/i.test(e.note)?e.note:'+ '+e.note):''].filter(Boolean).join(' · ')}));
+let SES=null;
+function setSes(dt){SES=PL.find(x=>x.date===dt)||PL.find(x=>x.date>=iso(today))||PL[PL.length-1]||null;
+SHEET.Plan_Gimnasio=!SES?[]:SES.ex.map(e=>({nc:e.nc||0,bloque:e.k,ej:e.n,series:e.s,reps:e.r,carga:e.rir,desc:'',nota:[e.pat&&'Cluster por serie: '+e.pat,e.note?(/^CLUSTER/i.test(e.note)?e.note:'+ '+e.note):''].filter(Boolean).join(' · ')}))}
+setSes(null);
 /* ===== Estado (en el prototipo vive en este navegador) ===== */
 const KEY='pucara-proto-v1';
 let S={user:null,tab:'gym',well:null,start:null,done:[],log:[],wlog:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 S.reg=S.reg||{};
+if(S.sesSel)setSes(S.sesSel);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let draft={sueno:0,cal:0,fat:0,dol:0,est:0,animo:0,dolZ:[],com:''};
 let rpe=0;
@@ -256,7 +264,7 @@ const RPE_L=['','Muy fácil','Fácil','Moderado','Algo duro','Duro','Duro+','Muy
 function viewGym(){
  const plan=SHEET.Plan_Gimnasio;
  const sd=SES?new Date(SES.date+'T00:00'):today;
- const hello=`<p>${esc(S.user==='libre'&&S.libreName?S.libreName+' (LIBRE)':me().n)} · ${SES&&SES.date!==iso(today)?'Próxima sesión: ':''}${DAYS[sd.getDay()]} ${fmtD(sd)}</p><h1>${SES?esc(SES.dia+' · '+SES.tipo):'Sin sesión cargada'}</h1>`;
+ const hello=`<p>${esc(S.user==='libre'&&S.libreName?S.libreName+' (LIBRE)':me().n)} · ${SES&&SES.date!==iso(today)?(S.sesSel?'Sesión elegida: ':'Próxima sesión: '):''}${DAYS[sd.getDay()]} ${fmtD(sd)}</p><h1>${SES?esc(SES.dia+' · '+SES.tipo):'Sin sesión cargada'}</h1>`;
  let top='';
  const libre=S.user==='libre';
  const nameH=libre?`<div class="card"><label for="lname" class="q" style="margin-top:0">APELLIDO Y NOMBRE</label><input id="lname" autocomplete="name" placeholder="Ej: Pérez Juan" value="${esc(S.libreName||'')}"><p class="note" style="margin:6px 0 0">Entraste como LIBRE: escribí tu nombre para que quede registrado.</p></div>`:'';
@@ -292,13 +300,16 @@ function viewGym(){
  const ecH=ec?`<details class="card ec"${S.start?'':' open'}><summary>Entrada en calor · rolo y movilidad</summary>${ec.pre.map(x=>`<p>${esc(x)}</p>`).join('')}<h4>${esc(ec.mov.t)}</h4><ol type="A">${ec.mov.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${ec.post.length?`<p>Al terminar la sesión: ${esc(ec.post.join(', ').toLowerCase())}</p>`:''}</details>`:'';
  const tc=SES?' tc tc-'+esc(SES.tipo):'';
  const actH=ec?`<div class="bh k0">Activación</div>${ACTL().map(a=>`<div class="ex${regOk(a.key)?' done':''}"><b class="blk k0">${esc(a.bloque)}</b><div><button class="open" data-ex="${a.key}" aria-label="Cargar series de ${esc(a.ej)}"><div class="n">${esc(a.ej)}</div><div class="d">${esc([a.series?a.series+'×'+a.reps:a.reps&&'Reps '+a.reps].filter(Boolean).join(''))}</div>${regSum(a.key)}</button></div><input type="checkbox" class="chk" data-i="${a.key}" aria-label="${regOk(a.key)?'Completo':'Cargar series de'} ${esc(a.ej)}" ${regOk(a.key)?'checked':''}></div>`).join('')}`:'';
- const inner=`${nameH}${top}${ecH}<div class="card${tc}">${SES?`<span class="tbadge">${esc(SES.tipo)}</span>`:''}<div class="row" style="margin-bottom:6px"><h2 style="font-size:26px">Planificación del día</h2><span class="tag">${ALL().filter(x=>regOk(x.key)).length}/${ALL().length} cargados</span></div>
+ const busy=S.start||S.stage==='well'||S.stage==='rpe';
+ const daysH=PL.length>1?`<div class="days" role="group" aria-label="Elegir día de entrenamiento">${PL.map(x=>{const d=new Date(x.date+'T00:00');return`<button data-ses="${x.date}" aria-pressed="${SES&&SES.date===x.date}"${busy?' disabled':''}><b>${DAYS[d.getDay()]}</b><span>${fmtD(d)}</span><small>${esc(x.tipo)}</small></button>`}).join('')}</div>${busy?'<p class="note" style="margin:-4px 0 12px">Terminá la sesión en curso para cambiar de día.</p>':''}`:'';
+ const inner=`${nameH}${daysH}${top}${ecH}<div class="card${tc}">${SES?`<span class="tbadge">${esc(SES.tipo)}</span>`:''}<div class="row" style="margin-bottom:6px"><h2 style="font-size:26px">Planificación del día</h2><span class="tag">${ALL().filter(x=>regOk(x.key)).length}/${ALL().length} cargados</span></div>
   <div class="hint">👆 Tocá cada ejercicio y cargá <b>reps, peso y RIR de cada serie</b>. El tilde se marca solo cuando están todas las series completas. Si es peso corporal o por tiempo, poné 0 en peso.</div>
   ${actH}${plan.map((p,i)=>`${i===0||plan[i-1].bloque[0]!==p.bloque[0]?`<div class="bh k${esc(p.bloque[0])}">Bloque ${esc(p.bloque[0])}</div>`:''}<div class="ex${regOk(i)?' done':''}"><b class="blk k${esc(p.bloque[0])}">${esc(p.bloque)}</b><div><button class="open" data-ex="${i}" aria-label="Cargar series de ${esc(p.ej)}"><div class="n">${esc(p.ej)}</div><div class="d">${esc([p.series?p.series+'×'+p.reps:'',p.carga,p.desc&&'Pausa '+p.desc,p.nota].filter(Boolean).join(' · '))}</div>${regSum(i)}</button></div>
    <input type="checkbox" class="chk" data-i="${i}" aria-label="${regOk(i)?'Completo':'Cargar series de'} ${esc(p.ej)}" ${regOk(i)?'checked':''}></div>`).join('')}
   </div><p class="sheet">Planificación de fuerza M19 2027 · ${blocks.length} bloques · pausa 2'30'' a 3'</p>`;
  shell(inner,hello);
  const $=id=>document.getElementById(id);
+ root.querySelectorAll('[data-ses]').forEach(b=>b.onclick=()=>{S.sesSel=b.dataset.ses;setSes(S.sesSel);save();render()});
  if($('lname'))$('lname').oninput=e=>{S.libreName=e.target.value.trim();save()};
  if($('go'))$('go').onclick=()=>{if(libre&&!S.libreName){toast('Escribí tu apellido y nombre');$('lname').focus();return}S.stage='well';draft={sueno:0,cal:0,fat:0,dol:0,est:0,animo:0,dolZ:[],com:''};render()};
  root.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{draft[b.dataset.q]=+b.dataset.v;draft.com=$('wcom').value;render()});
