@@ -185,4 +185,38 @@ const ins=[
  `ACWR (distancia): <b>${AL.hi.length}</b> semanas-jugador con datos completos quedaron por encima de 1,5 (otras ${AL.gap} con semanas sin GPS no se cuentan). ${AL.nx.length?`${AL.nx.length} jugador${AL.nx.length===1?'':'es'} sin exposición a velocidad máxima en las últimas 4 semanas.`:''}`
 ].filter(Boolean);
 $('gins').innerHTML=ins.map(t=>`<li>${t}</li>`).join('');
+/* Índice de carga relativa: cada sesión dividida por el máximo de partido del jugador (pestaña MÁXIMOS) */
+(()=>{if(!G.raw)return;
+const RK=G.rk,RL={dist:'Distancia total',hid:'HID',hsr:'HSR',spr:'Sprint (m)',nspr:'Sprints (cant.)',accp:'ACC +',accm:'ACC −',imp:'Impactos',dsl:'Fatiga (DSL)',mpm:'Dist. x min'};
+const RR=G.raw.map(r=>{const o={p:r[0],f:r[1],t:r[2],w:r[3]};RK.forEach((k,i)=>{const v=r[4+i],m=REF[r[0]][k];o[k]=v!=null&&m?v/m:null});return o});
+const card=document.createElement('div');card.className='card';card.style.marginBottom='16px';card.id='grel';
+card.innerHTML=`<h3>Índice de carga relativa</h3><p class="sub">Cada valor es la sesión dividida por el máximo de partido del jugador (pestaña MÁXIMOS): 1,00 es igual a su mejor partido. Elegí una o varias semanas, fechas y tipos de sesión. Para no contar dos veces, no combines FÍSICO + RUGBY con FÍSICO o RUGBY sueltos, ni PARTIDO con sus tiempos.</p>
+<div class="rflt"><details class="ms" id="rf-w"><summary>Semana</summary><div></div></details><details class="ms" id="rf-f"><summary>Fecha</summary><div></div></details><details class="ms" id="rf-t"><summary>Sesión</summary><div></div></details></div>
+<h4 class="rh">Equipo · promedio de los jugadores en cada sesión</h4><div class="scroll"><table class="gt rtab" id="rt-eq"></table></div>
+<div class="ghead" style="margin-top:18px"><h4 class="rh" style="margin:0">Por jugador</h4><select id="rf-v" aria-label="Vista por jugador"><option value="d">Cada sesión</option><option value="s">Suma por jugador</option></select></div><div class="scroll" style="max-height:620px;overflow-y:auto"><table class="gt rtab" id="rt-j"></table></div>`;
+const gl=[...$('s-gps').querySelectorAll('.card')].find(c=>c.querySelector('.gdl'));$('s-gps').insertBefore(card,gl);
+const weeks=[...new Set(RR.map(r=>r.w).filter(w=>w!=null))].sort((a,b)=>a-b);
+const types=['FÍSICO','RUGBY','FÍSICO + RUGBY','PARTIDO','1° TIEMPO','2° TIEMPO'].filter(t=>RR.some(r=>r.t===t)).concat([...new Set(RR.map(r=>r.t))].filter(t=>!['FÍSICO','RUGBY','FÍSICO + RUGBY','PARTIDO','1° TIEMPO','2° TIEMPO'].includes(t)));
+const sel={w:new Set([weeks[weeks.length-1]]),f:null,t:new Set(['FÍSICO','RUGBY','PARTIDO'])};
+const box=(id,items,set,lab)=>{const d=$(id).querySelector('div');d.innerHTML=`<label><input type="checkbox" data-all> Seleccionar todo</label>`+items.map(v=>`<label><input type="checkbox" value="${esc(v)}" ${set.has(v)?'checked':''}> ${esc(lab(v))}</label>`).join('');
+ const sum=()=>{const n=set.size;$(id).querySelector('summary').textContent=`${$(id).dataset.l}: ${n===items.length?'Todas':n===1?lab([...set][0]):n?n+' elegidas':'ninguna'}`;d.querySelector('[data-all]').checked=n===items.length};
+ d.onchange=e=>{const c=e.target;if(c.dataset.all!==undefined){set.clear();if(c.checked)items.forEach(v=>set.add(v));d.querySelectorAll('input[value]').forEach(x=>x.checked=c.checked)}else{const v=items.find(x=>String(x)===c.value);c.checked?set.add(v):set.delete(v)}sum();if(id==='rf-w')fillF();draw()};sum()};
+$('rf-w').dataset.l='Semana';$('rf-f').dataset.l='Fecha';$('rf-t').dataset.l='Sesión';
+function fillF(){const fs=[...new Set(RR.filter(r=>sel.w.has(r.w)).map(r=>r.f))].sort();sel.f=new Set(fs);box('rf-f',fs,sel.f,v=>fd(v)+'/'+v.slice(2,4))}
+box('rf-w',weeks,sel.w,v=>'Semana '+v);fillF();box('rf-t',types,sel.t,v=>v);
+const col=v=>{if(v==null)return'';const t=Math.max(0,Math.min(1,v));const a=t<.5?[123,228,149]:[249,226,125],b=t<.5?[249,226,125]:[244,160,154],u=t<.5?t*2:(t-.5)*2;return`background:rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*u)).join(',')});color:#0b1530`};
+const cell=v=>`<td style="${col(v)}">${v==null?'·':nf(v,2)}</td>`;
+const head=f=>`<thead><tr>${f}${RK.map(k=>`<th>${RL[k]}</th>`).join('')}</tr></thead>`;
+$('rf-v').onchange=draw;
+function draw(){const L=RR.filter(r=>sel.w.has(r.w)&&sel.f.has(r.f)&&sel.t.has(r.t));
+ const S={};L.forEach(r=>{const k=r.f+'|'+r.t;(S[k]=S[k]||[]).push(r)});const ks=Object.keys(S).sort();
+ const rows=ks.map(k=>{const a=S[k],o={f:a[0].f,t:a[0].t,w:a[0].w,n:new Set(a.map(r=>r.p)).size};RK.forEach(m=>o[m]=avg(a.map(r=>r[m])));return o});
+ $('rt-eq').innerHTML=head('<th>Semana</th><th>Fecha</th><th>Sesión</th><th>Jug.</th>')+`<tbody>${rows.map(o=>`<tr><td>${o.w??'·'}</td><td>${fd(o.f)}</td><td>${esc(o.t)}</td><td>${o.n}</td>${RK.map(m=>cell(o[m])).join('')}</tr>`).join('')||`<tr><td colspan="${RK.length+4}" class="meta">Sin sesiones con esos filtros.</td></tr>`}</tbody>${rows.length?`<tfoot><tr class="sep"><td><b>TOTAL</b></td><td></td><td></td><td></td>${RK.map(m=>`<td><b>${nf(sum(rows.map(o=>o[m])),2)}</b></td>`).join('')}</tr></tfoot>`:''}`;
+ if($('rf-v').value==='s'){const J={};L.forEach(r=>(J[r.p]=J[r.p]||[]).push(r));const ps=Object.keys(J).map(Number).sort((a,b)=>P[a].n.localeCompare(P[b].n));
+  $('rt-j').innerHTML=head('<th>Jugador</th><th>Sesiones</th>')+`<tbody>${ps.map(p=>`<tr><td>${esc(P[p].n)}</td><td>${J[p].length}</td>${RK.map(m=>{const v=J[p].map(r=>r[m]).filter(x=>x!=null);return`<td><b>${v.length?nf(sum(v),2):'·'}</b></td>`}).join('')}</tr>`).join('')}</tbody>`}
+ else{const D2=[...L].sort((a,b)=>a.f.localeCompare(b.f)||P[a.p].n.localeCompare(P[b.p].n));
+  $('rt-j').innerHTML=head('<th>Jugador</th><th>Fecha</th><th>Sesión</th><th>Semana</th>')+`<tbody>${D2.map(r=>`<tr><td>${esc(P[r.p].n)}</td><td>${fd(r.f)}</td><td>${esc(r.t)}</td><td>${r.w??'·'}</td>${RK.map(m=>cell(r[m])).join('')}</tr>`).join('')||`<tr><td colspan="${RK.length+4}" class="meta">Sin sesiones con esos filtros.</td></tr>`}</tbody>`}}
+draw();
+document.addEventListener('click',e=>{card.querySelectorAll('details.ms[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
+})();
 })();
