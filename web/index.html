@@ -175,11 +175,12 @@ details.ec p{margin:4px 0;font-size:14.5px;color:var(--mute)}
 .vl:hover{background:#d91f2a;color:#fff}
 </style>
 <link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="../gps.css">
 </head>
 <body>
 <div class="top"><div class="wrap">
  <div class="brand"><img src="../escudo.png" alt="Escudo Club Pucará"><div>Pucará Rendimiento<small>Rugby M19 2027</small></div></div>
- <nav class="tabs" aria-label="Secciones"><a href="#semana">Semana</a><a href="#gimnasio">Gimnasio</a><a href="#campo">Campo</a><a href="#evaluaciones">Evaluaciones</a><a href="#jugadores">Jugadores</a><a href="#perfil">Perfil del jugador</a><a href="#staff">Equipo</a></nav>
+ <nav class="tabs" aria-label="Secciones"><a href="#semana">Semana</a><a href="#gimnasio">Gimnasio</a><a href="#campo">Campo</a><a href="#evaluaciones">Evaluaciones</a><a href="#jugadores">Jugadores</a><a href="#perfil">Perfil del jugador</a><a href="#staff">Equipo</a><a href="#gps">GPS</a></nav>
 </div></div>
 
 <header class="hero"><div class="wrap">
@@ -224,6 +225,7 @@ details.ec p{margin:4px 0;font-size:14.5px;color:var(--mute)}
   <div class="two"><div class="card"><h3>Wellness por jugador</h3><p class="sub"><span class="dot" style="background:var(--bad)"></span>menos de 2,8 <span class="dot" style="background:var(--warn);margin-left:10px"></span>hasta 3,6 <span class="dot" style="background:var(--ok);margin-left:10px"></span>bien</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="heat" id="heat"></table></div></div>
   <div class="card"><h3>Carga semanal de gimnasio</h3><p class="sub">Top 15 · unidades arbitrarias (UA)</p><div class="rank" id="load"></div></div></div>
  </section>
+ <section id="s-gps"></section>
  <p class="note">Jugadores y evaluaciones: datos reales de la planilla PRUEBAS DE RENDIMIENTO PUCARÁ (M19 2027). Semana (días, horarios y contenidos): planilla ORGANIZACIÓN SEMANAL. Ejercicios de gimnasio: planilla PLANIFICACIÓN DE FUERZA M19 2027. Wellness y carga: ejemplos hasta conectar las pestañas correspondientes.</p>
 </main>
 <footer><div class="wrap"><span><img src="../escudo.png" alt="">Club Pucará · Área de rendimiento</span><span>Datos: Google Sheets</span></div></footer>
@@ -402,7 +404,7 @@ function staff(){
  $('load').innerHTML=lo.map((i,j)=>`<div class="${j===0?'top':''}"><b>${j+1}</b><span>${esc(DBP[i].n)}</span><em>${LOAD[i]}</em><div class="trk"><i style="width:${LOAD[i]/mx*100}%"></i></div></div>`).join('');
 }
 
-const SECS=['semana','gimnasio','campo','evaluaciones','jugadores','perfil','staff'];
+const SECS=['semana','gimnasio','campo','evaluaciones','jugadores','perfil','staff','gps'];
 function route(){
  const h=location.hash.slice(1),pm=h.match(/^jugador-(\d+)$/),s=pm?'jugadores':SECS.includes(h)?h:'semana';
  SECS.forEach(k=>$('s-'+k).classList.toggle('on',k===s));
@@ -423,5 +425,7 @@ const h=document.createElement('h3');h.textContent=t;const v=document.createElem
 const b=document.createElement('button');b.type='button';b.textContent='Cerrar';const close=()=>{v.pause();o.remove();document.removeEventListener('keydown',k)};const k=e=>{if(e.key==='Escape')close()};
 b.onclick=close;o.onclick=e=>{if(e.target===o)close()};document.addEventListener('keydown',k);o.append(h,v,b);document.body.append(o);b.focus()});
 </script>
+<script src="../gps.js"></script>
+<script src="../gps-web.js"></script>
 </body>
 </html>
