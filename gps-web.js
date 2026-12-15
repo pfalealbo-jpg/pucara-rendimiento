@@ -89,12 +89,13 @@ $('gpos').innerHTML=`<thead><tr><th>Puesto</th><th>Partidos</th>${PM.map(k=>`<th
 
 /* Carga semanal (gráfico) */
 $('gwm').innerHTML=ADD.map(k=>`<option value="${k}">${M[k][0]}</option>`).join('');
-function weekChart(){const k=$('gwm').value,A=weekAgg(k),W=1000,Hh=300,L=56,T=14,R=8,B=34,n=A.length,bw=(W-L-R)/n;
+function weekChart(){const k=$('gwm').value,A=weekAgg(k),W=1000,Hh=330,L=56,T=22,R=8,B=52,n=A.length,bw=(W-L-R)/n;
  const ax=axes(W,Hh,L,T,R,B,Math.max(...A.map(a=>a.t+a.m)));const y=v=>(Hh-T-B)*v/ax.top;
  let s=ax.s;A.forEach((a,i)=>{const x=L+i*bw+2,w=Math.max(2,bw-4),ht=y(a.t),hm=y(a.m),base=Hh-B;
   if(a.t)s+=`<rect x="${x}" y="${base-ht}" width="${w}" height="${ht}" rx="3" fill="var(--gt)"/>`;
   if(a.m)s+=`<rect x="${x}" y="${base-ht-hm-(a.t?2:0)}" width="${w}" height="${hm}" rx="3" fill="var(--gm)"/>`;
-  if(i%Math.ceil(n/14)===0)s+=`<text x="${x+w/2}" y="${Hh-B+18}" text-anchor="middle">${fd(a.w)}</text>`;
+  if(a.t+a.m)s+=`<text x="${x+w/2}" y="${base-ht-hm-(a.t&&a.m?2:0)-5}" text-anchor="middle" style="font:700 ${bw<34?9.5:11}px Inter,sans-serif;fill:var(--ink)">${nf(a.t+a.m)}</text>`;
+  s+=`<text transform="translate(${x+w/2},${Hh-B+12}) rotate(-45)" text-anchor="end" style="font-size:10.5px">${fd(a.w)}</text>`;
   s+=`<rect class="hit" tabindex="0" x="${L+i*bw}" y="${T}" width="${bw}" height="${Hh-T-B}" data-tip="<b>Semana del ${fl(a.w)}</b><br>${a.np?`${a.np} jugadores · ${a.ns} entrenamiento${a.ns===1?'':'s'}<br>Entrenamientos: ${nf(a.t)} ${M[k][1]}${a.m?`<br>Partido${a.rv?' vs '+esc(a.rv):''}: ${nf(a.m)} ${M[k][1]}`:''}<br>Total: <b>${nf(a.t+a.m)}</b> ${M[k][1]} por jugador`:'Sin datos de GPS'}"/>`});
  $('gweek').innerHTML=`<svg class="gsvg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Carga semanal promedio por jugador: ${esc(M[k][0])}">${s}</svg>`;
  const v=A.filter(a=>a.np).map(a=>a.t+a.m),pk=A.reduce((b,a)=>a.t+a.m>b.t+b.m?a:b);
