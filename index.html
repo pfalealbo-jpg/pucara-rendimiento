@@ -49,6 +49,18 @@ nav button{background:none;border:0;color:var(--mute);padding:8px 2px 10px;min-h
 nav button svg{width:24px;height:24px}
 nav button[aria-current=true]{color:var(--acc)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.rgc{border-radius:16px;overflow:hidden;border:1px solid var(--line);margin-bottom:10px}
+.rgh{display:flex;align-items:center;gap:10px;padding:10px 12px;color:#fff;background:linear-gradient(135deg,var(--field) 0%,var(--field2) 100%)}
+.rgc.me .rgh{background:linear-gradient(135deg,#8f1119 0%,var(--acc) 100%)}
+.rgn{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);font:800 24px/1 "Barlow Condensed",sans-serif}
+.rgh small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.rgh b{font:700 19px/1.1 "Barlow Condensed",sans-serif}
+.rgv{margin-left:auto;text-align:right;font-size:12px}.rgv b{font-size:22px}
+.rgl{list-style:none;margin:0;padding:2px 12px 6px}
+.rgl li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rgl li:last-child{border-bottom:0}.rgl li.yo{font-weight:700}
+.rgl .t{font-variant-numeric:tabular-nums;font-weight:700;color:light-dark(#1f4fb0,#9fb8f0)}
+.rgd summary{cursor:pointer;color:var(--mute);font-size:14px;padding:4px 0 10px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .mute{color:var(--mute);font-size:14px}
 .btn{border:0;border-radius:14px;min-height:52px;padding:12px 18px;font-weight:600;font-size:17px;width:100%;background:var(--acc);color:#fff}
@@ -171,6 +183,7 @@ details.ec h4{margin:10px 0 4px;font-size:16px}details.ec ol{margin:0;padding-le
 <script src="datos.js"></script>
 <script src="plan.js"></script>
 <script src="semana.js"></script>
+<script src="res.js"></script>
 <script>
 {
 const DAYS=['dom','lun','mar','mié','jue','vie','sáb'];
@@ -260,7 +273,7 @@ function viewLogin(){
   if(j.id==='libre')ok=dni==='00000000';
   else{er.textContent='Verificando…';try{const r=await fetch(SEND_URL+'?login=1&n='+encodeURIComponent(j.n)+'&dni='+dni);const x=await r.json();ok=!!x.ok}catch(x){er.textContent='No hay conexión. Probá de nuevo.';return}}
   if(!ok){er.textContent='El DNI no coincide con el jugador';return}
-  S.user=j.id;S.h=j.n;S.tab='gym';save();render();
+  S.user=j.id;S.h=j.n;S.dni=dni;S.tab='gym';save();render();
  });
 }
 
@@ -371,7 +384,7 @@ function formLink(L,W,reg){
  const it=ALL(),s=[];
  Object.entries(reg||{}).forEach(([k,r])=>{const x=it.find(i=>i.key===String(k)),cod=x?(x.act?'Act '+x.bloque:x.bloque):'',ej=x?x.ej:r.ej;
   if(r.tick){const rp=String(x&&x.reps||'').split(' ')[0].split('-'),n=(x&&x.series)||rp.length||1;for(let k=0;k<n;k++)s.push([cod,ej,k+1,((rp.length===1?rp[0]:rp[k])||'').match(/^\d+/)?.[0]||'',0,'','Sí',k===0?r.msg||'':''])}else r.sets.forEach((q,n)=>s.push([cod,ej,n+1,q.reps,q.kg,q.rir,'',n===0?r.msg||'':'']))});
- const d={id:(S.user||'')+'-'+L.fecha+'-'+L.ini,f:L.fecha,j:L.nombre,dia:SES?SES.dia:'',tipo:SES?SES.tipo:'',ini:L.ini,min:L.min,rpe:L.rpe,hc:L.hechos,tot:ALL().length,s,
+ const d={k:S.dni||'',jn:me()?me().n:'',id:(S.user||'')+'-'+L.fecha+'-'+L.ini,f:L.fecha,j:L.nombre,dia:SES?SES.dia:'',tipo:SES?SES.tipo:'',ini:L.ini,min:L.min,rpe:L.rpe,hc:L.hechos,tot:ALL().length,s,
   w:W?{hora:new Date(W.hora).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),sueno:['<5','5-6','6-7','7-8','+8'][W.sueno-1],cal:W.cal,fat:W.fat,dol:W.dol,est:W.est,animo:W.animo,zonas:W.dolZ.join(', '),com:W.com}:null};
  const b=new TextEncoder().encode(JSON.stringify(d));let bin='';b.forEach(x=>bin+=String.fromCharCode(x));
  return SEND_URL+'?d='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -423,12 +436,25 @@ function tick(){
 }
 setInterval(tick,1000);
 
+/* ===== Grupos de resistencia (res.js): grupo, jugador, tiempo 1000 m y VAM ref. del grupo ===== */
+function resCard(){
+ const R=window.RES;if(!R||!R.grupos||!R.grupos.length)return'';
+ const f=(x,d)=>Number(x).toFixed(d).replace('.',','),mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+ const j=R.jug.find(x=>String(x.id)===String(S.user)),mg=j&&j.g;
+ const grp=g=>`<div class="rgc${g.g===mg?' me':''}"><div class="rgh"><div class="rgn">${g.g}</div><div><small>Grupo</small><b>${g.g===mg?'Tu grupo':'Grupo '+g.g}</b></div><div class="rgv"><small>VAM ref.</small><b>${f(g.ref,2)}</b> m/s</div></div>
+  <ul class="rgl">${R.jug.filter(x=>x.g===g.g).map(x=>`<li${x===j?' class="yo"':''}><span>${esc(x.n)}</span><span class="t">${mmss(x.s)}</span></li>`).join('')}</ul></div>`;
+ const g=mg&&R.grupos.find(x=>x.g===mg);
+ const top=g?grp(g):`<p class="mute" style="margin:0 0 10px">${S.user==='libre'?'Elegí tu nombre para ver tu grupo.':'No figurás en el test de 1000 m'+(R.test?' del '+esc(R.test):'')+'. Consultá al PF.'}</p>`;
+ const rest=R.grupos.filter(x=>x.g!==mg);
+ return`<div class="card"><h3 style="margin-bottom:2px">Grupos de resistencia</h3><p class="mute" style="margin:0 0 12px;font-size:13px">Test de 1000 m${R.test?' del '+esc(R.test):''}</p>${top}
+  <details class="rgd"><summary>${g?'Ver los otros grupos':'Ver todos los grupos'}</summary>${rest.map(grp).join('')}</details></div>`;
+}
 /* ===== Campo (misma semana que la web: semana.js) ===== */
 function viewCampo(){
  const W=window.SEMANA||{lunes:iso(today),gymHora:'',gymClub:[],campo:[]};
  const mon=new Date(W.lunes+'T00:00'),dN=n=>{const d=new Date(mon);d.setDate(mon.getDate()+n);return d};
  const hello=`<p>Semana del ${fmtD(dN(0))} al ${fmtD(dN(6))}</p><h1>Planificación de campo</h1>`;
- const inner=`<div class="card">${[0,1,2,3,4,5,6].map(i=>{const d=dN(i),cs=W.campo.filter(c=>c.d===i),g=PL.find(x=>x.date===iso(d)),club=W.gymClub.includes(i);
+ const inner=resCard()+`<div class="card">${[0,1,2,3,4,5,6].map(i=>{const d=dN(i),cs=W.campo.filter(c=>c.d===i),g=PL.find(x=>x.date===iso(d)),club=W.gymClub.includes(i);
   return`<div class="day${+d===+today?' today':''}"><div class="dt"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div><div>
   ${cs.map(c=>`<div style="margin-bottom:8px"><div class="row"><h3>${esc(c.t)}</h3><span class="mute">${esc(c.h)}${c.l?' · '+esc(c.l):''}</span></div><div class="mute">${esc(c.o)}</div></div>`).join('')}
   ${g?`<div class="mute">Gimnasio · Fuerza ${esc(g.dia)} · ${esc(g.tipo)}${club?' · en el club '+esc(W.gymHora):''}</div>`:''}
@@ -488,7 +514,7 @@ function viewHist(){
 
 function render(){
  if(!S.user)return viewLogin();
- if(!me()||me().n!==S.h){S.user=null;S.h=null;save();return viewLogin()}
+ if(!me()||me().n!==S.h||!S.dni){S.user=null;S.h=null;save();return viewLogin()}
  ({gym:viewGym,campo:viewCampo,eval:viewEval,hist:viewHist}[S.tab]||viewGym)();
 }
 render();
