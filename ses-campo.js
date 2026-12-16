@@ -1,12 +1,19 @@
-/* Resumen del trabajo de una sesión de campo (sesiones.js, PLAN DIARIO de ORGANIZACIÓN SEMANAL).
-   window.sesResumen(fechaISO, hora, miGrupo) -> HTML (vacío si la sesión no tiene datos). Lo usan la web y la app. */
+/* Resumen del trabajo de las sesiones de campo (sesiones.js: PLAN DIARIO de ORGANIZACIÓN SEMANAL + pestaña FARTLEK de PLANIFICACIÓN DE RESISTENCIA).
+   window.sesResumen(fechaISO, hora, miGrupo) -> HTML de una sesión (vacío si no tiene datos).
+   window.sesSemana(lunesISO, miGrupo) -> HTML del resumen de la semana: metros por grupo y actividad, total y % del partido.
+   Lo usan la web y la app. */
 (()=>{
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Fartlek: un mismo azul, más oscuro cuanto más intenso. HIIT: rojo del club. */
+const RC={'CAMINATA':'#6f90d6','TROTE':'#3c66c4','3/4 VELOCIDAD':'#1d3f94','VELOCIDAD':'#0b1d4f'};
+const RN={'CAMINATA':'Caminata','TROTE':'Trote','3/4 VELOCIDAD':'3/4 velocidad','VELOCIDAD':'Velocidad'};
+const HIIT='#c8102e',OTRO='#5b6472';
 const st=document.createElement('style');
 st.textContent=`.sr{margin-top:10px;padding:12px;border-radius:14px;background:rgba(61,111,224,.07);border:1px solid rgba(61,111,224,.18)}
 .sr-c{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .sr-c span{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(61,111,224,.14);color:inherit;white-space:nowrap}
 .sr-c .k{background:linear-gradient(135deg,#0d2a6b,#1f4fb0);color:#fff}
+.sr-c .z{color:#fff}
 .sr-e{font-size:13px;opacity:.85;margin-bottom:10px;line-height:1.4}
 .sr-h{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:6px}
 .sr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
@@ -14,17 +21,82 @@ st.textContent=`.sr{margin-top:10px;padding:12px;border-radius:14px;background:r
 .sr-t small{display:block;font-size:10px;font-weight:700;letter-spacing:.06em;opacity:.7}
 .sr-t b{font-size:17px;font-variant-numeric:tabular-nums}.sr-t i{font-style:normal;font-size:11px;opacity:.7;margin-left:1px}
 .sr-t em{display:block;font-style:normal;font-size:11px;font-weight:700;margin-top:2px;color:#1f4fb0;white-space:nowrap}
+.sr-t .mb{display:flex;height:5px;border-radius:3px;overflow:hidden;margin:4px 6px 0;gap:1px}
 .sr-n{font-size:11px;opacity:.65;margin-top:8px;line-height:1.35}
 .sr-t.me em{color:#fff}
-.sr-t.me{background:linear-gradient(135deg,#8f1119,#d91f2a);border-color:transparent;color:#fff}.sr-t.me small,.sr-t.me i{opacity:.9}`;
+.sr-t.me{background:linear-gradient(135deg,#8f1119,#d91f2a);border-color:transparent;color:#fff}.sr-t.me small,.sr-t.me i{opacity:.9}
+.sw{padding:14px 16px;border-radius:16px;margin-bottom:14px}
+.sw h3{margin:0 0 2px}.sw .sw-s{font-size:13px;opacity:.7;margin:0 0 12px}
+.sw-l{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-bottom:12px}
+.sw-l span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.sw-l i{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+.sw-r{display:grid;grid-template-columns:30px 1fr 76px;align-items:center;gap:8px;margin:7px 0}
+.sw-r>b{font-size:13px}.sw-r.me>b{color:#d91f2a}
+.sw-tr{position:relative;height:26px}
+.sw-bar{display:flex;height:100%;gap:2px}
+.sw-bar span{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap}
+.sw-bar span:first-child{border-radius:5px 0 0 5px}.sw-bar span:last-child{border-radius:0 5px 5px 0}.sw-bar span:only-child{border-radius:5px}
+.sw-p{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed rgba(127,127,127,.75)}
+.sw-v{text-align:right;font-size:12px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}.sw-v b{font-size:14px}.sw-v small{display:block;opacity:.7}
+.sw-x{position:relative;height:16px;margin:0 84px 0 38px;font-size:10.5px;opacity:.7}
+.sw-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.sw details{margin-top:10px}.sw summary{cursor:pointer;font-size:13px;font-weight:600}
+.sw-tb{overflow-x:auto;margin-top:8px}.sw-tb table{border-collapse:collapse;font-size:12px;width:100%;font-variant-numeric:tabular-nums}
+.sw-tb th,.sw-tb td{padding:5px 6px;text-align:right;border-bottom:1px solid rgba(127,127,127,.18);white-space:nowrap}
+.sw-tb th:first-child,.sw-tb td:first-child{text-align:left}.sw-tb tr.t td{font-weight:700}
+.sw-tb td i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}`;
 document.head.appendChild(st);
 const fm=n=>Number(n).toLocaleString('es-AR');
-const pc=m=>{const r=window.SES_REF;return r&&r.dist?Math.round(m/r.dist*100):null};
+const ref=()=>{const r=window.SES_REF;return r&&r.dist?r.dist:null};
+const pc=m=>{const r=ref();return r?Math.round(m/r*100):null};
+const isHiit=s=>/HIIT/i.test(s.met||'');
+const dm=f=>{const d=new Date(f+'T00:00');return d.getDate()+'/'+(d.getMonth()+1)};
+const DS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const dname=f=>DS[new Date(f+'T00:00').getDay()];
+const pv=p=>p.lo!=null?` ${p.lo}–${p.hi}% VAM`:'';
+const w1=s=>String(s||'').split(/[\s(]/)[0];
+/* Busca la sesión de esa fecha y hora; si la fila de la planilla no tiene hora, la empareja por el nombre (ej. "Resistencia: Fartlek"). */
+function find(f,h){
+ const L=(window.SESIONES||[]).filter(s=>s.f===f);if(!L.length)return null;
+ const byH=L.find(x=>x.h&&h&&x.h===h);if(byH)return byH;
+ const W=window.SEMANA,lun=W&&new Date(W.lunes+'T00:00'),d=new Date(f+'T00:00');
+ const di=lun?Math.round((d-lun)/864e5):-1,cs=W?(W.campo||[]).filter(c=>c.d===di):[];
+ const c=cs.find(x=>x.h===h),t=c?String(c.t||'').toUpperCase():'';
+ const sinH=L.filter(x=>!x.h);
+ if(t){const k=sinH.find(x=>w1(x.met)&&t.includes(w1(x.met).toUpperCase()));if(k)return k;}
+ return L.length===1&&(!h||!L[0].h)&&cs.length<=1?L[0]:null;
+}
 window.sesResumen=function(f,h,mg){
- const L=(window.SESIONES||[]).filter(s=>s.f===f);if(!L.length)return'';
- const s=L.find(x=>x.h&&h&&x.h===h)||(L.length===1&&(!h||!L[0].h)?L[0]:null);if(!s)return'';
- const chips=[s.met&&`<span class="k">${e(s.met)}</span>`,s.vam!==''&&s.vam!=null&&`<span>${e(s.vam)}${typeof s.vam==='number'?'%':''} VAM</span>`,s.tt&&`<span>${e(s.tt)} de trabajo</span>`,s.dur&&`<span>${e(s.dur)} tiempo total</span>`].filter(Boolean).join('');
- const g=s.m.some(x=>x!=null)?`<div class="sr-h">Metros totales por grupo${pc(1)!=null?' · % del partido':''}${mg?' · el tuyo en rojo':''}</div><div class="sr-g">${s.g.map((n,i)=>{if(s.m[i]==null)return'';const p=pc(s.m[i]);return`<div class="sr-t${n===mg?' me':''}"><small>GRUPO ${n}</small><b>${fm(s.m[i])}</b><i>m</i>${p!=null?`<em>${p}% partido</em>`:''}</div>`}).join('')}</div>${pc(1)!=null?`<div class="sr-n">% del partido = metros de la sesión ÷ máximo de partido promedio del plantel (${fm(window.SES_REF.dist)} m, pestaña MÁXIMOS del GPS).</div>`:''}`:'';
+ const s=find(f,h);if(!s)return'';
+ const zz=(s.p||[]).map(p=>`<span class="z" style="background:${RC[p.k]||OTRO}">${e(RN[p.k]||p.k)}${e(pv(p))}</span>`).join('');
+ const chips=[s.met&&`<span class="k">${e(s.met)}</span>`,s.vam!==''&&s.vam!=null&&`<span>${e(s.vam)}${typeof s.vam==='number'?'%':''} VAM</span>`,zz,s.tt&&`<span>${e(s.tt)} de trabajo</span>`,s.dur&&`<span>${e(s.dur)} tiempo total</span>`].filter(Boolean).join('');
+ const mb=i=>s.p?`<div class="mb">${s.p.map(p=>`<span style="flex:${p.m[i]||0};background:${RC[p.k]||OTRO}"></span>`).join('')}</div>`:'';
+ const g=s.m.some(x=>x!=null)?`<div class="sr-h">Metros totales por grupo${ref()?' · % del partido':''}${mg?' · el tuyo en rojo':''}</div><div class="sr-g">${s.g.map((n,i)=>{if(s.m[i]==null)return'';const p=pc(s.m[i]);return`<div class="sr-t${n===mg?' me':''}"><small>GRUPO ${n}</small><b>${fm(s.m[i])}</b><i>m</i>${p!=null?`<em>${p}% partido</em>`:''}${mb(i)}</div>`}).join('')}</div>${ref()?`<div class="sr-n">% del partido = metros de la sesión ÷ máximo de partido promedio del plantel (${fm(ref())} m, pestaña MÁXIMOS del GPS).</div>`:''}`:'';
  return`<div class="sr">${chips?`<div class="sr-c">${chips}</div>`:''}${s.est?`<div class="sr-e">${e(s.est)}</div>`:''}${g}</div>`;
+};
+window.sesSemana=function(lunes,mg){
+ if(!lunes)return'';
+ const a=new Date(lunes+'T00:00'),b=new Date(a);b.setDate(a.getDate()+6);
+ const S=(window.SESIONES||[]).filter(s=>{const d=new Date(s.f+'T00:00');return d>=a&&d<=b&&s.m&&s.m.some(x=>x)}).sort((x,y)=>(x.f+x.h).localeCompare(y.f+y.h));
+ if(!S.length)return'';
+ /* actividades (segmentos de la barra): HIIT u otro método = 1 segmento; fartlek = un segmento por ritmo */
+ const acts=[];S.forEach(s=>{const lab=`${w1(s.met)} ${dname(s.f)} ${dm(s.f)}`;
+  if(s.p)s.p.forEach(p=>acts.push({s,lab,n:`${RN[p.k]||p.k}${p.lo!=null?' '+p.lo+'–'+p.hi+'%':''}`,c:RC[p.k]||OTRO,m:p.m}));
+  else acts.push({s,lab,n:`${s.met}${typeof s.vam==='number'?' · '+s.vam+'% VAM':''}`,c:isHiit(s)?HIIT:OTRO,m:s.m});});
+ const gs=[...new Set(S.flatMap(s=>s.g))].sort((x,y)=>x-y);
+ const val=(ac,g)=>{const i=ac.s.g.indexOf(g);return i<0?0:(ac.m[i]||0)};
+ const tot=gs.map(g=>acts.reduce((t,ac)=>t+val(ac,g),0));
+ const R=ref(),mx=Math.max(...tot,R||0)*1.06,w=v=>v/mx*100;
+ const leg=[];acts.forEach(ac=>{let L=leg.find(x=>x.k===ac.lab);if(!L)leg.push(L={k:ac.lab,it:[]});L.it.push(ac)});
+ const legH=leg.map(L=>L.it.length===1?`<span><i style="background:${L.it[0].c}"></i>${e(L.k)} · ${e(L.it[0].n)}</span>`:`<span style="font-weight:600">${e(L.k)}:</span>${L.it.map(ac=>`<span><i style="background:${ac.c}"></i>${e(ac.n)}</span>`).join('')}`).join('');
+ const rows=gs.map((g,gi)=>{const t=tot[gi];if(!t)return'';
+  const segs=acts.map(ac=>{const v=val(ac,g);if(!v)return'';const pw=w(v);return`<span style="width:${pw}%;background:${ac.c}" title="${e(ac.lab+' · '+ac.n+': '+fm(v)+' m')}">${pw>=9?fm(v):''}</span>`}).join('');
+  const p=pc(t);
+  return`<div class="sw-r${g===mg?' me':''}"><b>G${g}</b><div class="sw-tr"><div class="sw-bar">${segs}</div>${R?`<div class="sw-p" style="left:${w(R)}%"></div>`:''}</div><div class="sw-v"><b>${fm(t)} m</b>${p!=null?`<small>${p}% partido</small>`:''}</div></div>`}).join('');
+ const step=mx>9000?3000:2000,tk=[];for(let v=0;v<=mx;v+=step)tk.push(v);
+ const ax=`<div class="sw-x">${tk.map(v=>`<span style="left:${w(v)}%">${fm(v)}</span>`).join('')}</div>`;
+ const tb=`<div class="sw-tb"><table><thead><tr><th>Actividad</th>${gs.map(g=>`<th>G${g}</th>`).join('')}</tr></thead><tbody>${acts.map(ac=>`<tr><td><i style="background:${ac.c}"></i>${e(ac.lab)} · ${e(ac.n)}</td>${gs.map(g=>`<td>${fm(val(ac,g))}</td>`).join('')}</tr>`).join('')}<tr class="t"><td>Total semana</td>${tot.map(t=>`<td>${fm(t)}</td>`).join('')}</tr>${R?`<tr class="t"><td>% del partido</td>${tot.map(t=>`<td>${pc(t)}%</td>`).join('')}</tr>`:''}</tbody></table></div>`;
+ return`<div class="card sw"><h3>Resumen de la semana · metros de campo</h3><p class="sw-s">Volumen de cada actividad por grupo y total semanal${R?`. La línea punteada marca 1 partido (${fm(R)} m, máximo de partido promedio del plantel)`:''}${mg?'. Tu grupo en rojo':''}.</p>
+ <div class="sw-l">${legH}${R?`<span><i style="background:none;border-left:2px dashed rgba(127,127,127,.75);border-radius:0;width:0"></i>1 partido</span>`:''}</div>${rows}${ax}
+ <details><summary>Ver metros por actividad</summary>${tb}</details></div>`;
 };
 })();
