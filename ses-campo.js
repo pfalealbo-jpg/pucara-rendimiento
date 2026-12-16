@@ -19,8 +19,8 @@ const fm=n=>Number(n).toLocaleString('es-AR');
 window.sesResumen=function(f,h,mg){
  const L=(window.SESIONES||[]).filter(s=>s.f===f);if(!L.length)return'';
  const s=L.find(x=>x.h&&h&&x.h===h)||(L.length===1&&(!h||!L[0].h)?L[0]:null);if(!s)return'';
- const chips=[s.met&&`<span class="k">${e(s.met)}</span>`,s.vam!==''&&s.vam!=null&&`<span>${e(s.vam)}${typeof s.vam==='number'?'%':''} VAM</span>`,s.tt&&`<span>${e(s.tt)} de trabajo</span>`,s.dur&&`<span>${e(s.dur)} de bloque</span>`].filter(Boolean).join('');
- const g=s.m.some(x=>x!=null)?`<div class="sr-h">Metros por grupo${mg?' · el tuyo en rojo':''}</div><div class="sr-g">${s.g.map((n,i)=>s.m[i]==null?'':`<div class="sr-t${n===mg?' me':''}"><small>GRUPO ${n}</small><b>${fm(s.m[i])}</b><i>m</i></div>`).join('')}</div>`:'';
+ const chips=[s.met&&`<span class="k">${e(s.met)}</span>`,s.vam!==''&&s.vam!=null&&`<span>${e(s.vam)}${typeof s.vam==='number'?'%':''} VAM</span>`,s.tt&&`<span>${e(s.tt)} de trabajo</span>`,s.dur&&`<span>${e(s.dur)} tiempo total</span>`].filter(Boolean).join('');
+ const g=s.m.some(x=>x!=null)?`<div class="sr-h">Metros totales por grupo${mg?' · el tuyo en rojo':''}</div><div class="sr-g">${s.g.map((n,i)=>s.m[i]==null?'':`<div class="sr-t${n===mg?' me':''}"><small>GRUPO ${n}</small><b>${fm(s.m[i])}</b><i>m</i></div>`).join('')}</div>`:'';
  return`<div class="sr">${chips?`<div class="sr-c">${chips}</div>`:''}${s.est?`<div class="sr-e">${e(s.est)}</div>`:''}${g}</div>`;
 };
 })();
