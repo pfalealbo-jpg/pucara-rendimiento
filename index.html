@@ -462,7 +462,7 @@ function viewCampo(){
  const mon=new Date(W.lunes+'T00:00'),dN=n=>{const d=new Date(mon);d.setDate(mon.getDate()+n);return d};
  const hello=`<p>Semana del ${fmtD(dN(0))} al ${fmtD(dN(6))}</p><h1>Planificación de campo</h1>`;
  const myJ=window.RES&&RES.jug.find(x=>String(x.id)===String(S.user)),myG=myJ&&myJ.g;
- const inner=resCard()+`<div class="card">${[0,1,2,3,4,5,6].map(i=>{const d=dN(i),cs=W.campo.filter(c=>c.d===i),g=PL.find(x=>x.date===iso(d)),club=W.gymClub.includes(i);
+ const inner=resCard()+(window.sesSemana?sesSemana(W.lunes,myG):'')+`<div class="card">${[0,1,2,3,4,5,6].map(i=>{const d=dN(i),cs=W.campo.filter(c=>c.d===i),g=PL.find(x=>x.date===iso(d)),club=W.gymClub.includes(i);
   return`<div class="day${+d===+today?' today':''}"><div class="dt"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div><div>
   ${cs.map(c=>`<div style="margin-bottom:8px"><div class="row"><h3>${esc(c.t)}</h3><span class="mute">${esc(c.h)}${c.l?' · '+esc(c.l):''}</span></div><div class="mute">${esc(c.o)}</div>${window.sesResumen?sesResumen(iso(d),c.h,myG):''}</div>`).join('')}
   ${g?`<div class="mute">Gimnasio · Fuerza ${esc(g.dia)} · ${esc(g.tipo)}${club?' · en el club '+esc(W.gymHora):''}</div>`:''}
