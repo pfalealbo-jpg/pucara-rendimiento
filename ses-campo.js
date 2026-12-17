@@ -8,6 +8,10 @@ const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 const RC={'CAMINATA':'#6f90d6','TROTE':'#3c66c4','3/4 VELOCIDAD':'#1d3f94','VELOCIDAD':'#0b1d4f'};
 const RN={'CAMINATA':'Caminata','TROTE':'Trote','3/4 VELOCIDAD':'3/4 velocidad','VELOCIDAD':'Velocidad'};
 const HIIT='#c8102e',OTRO='#5b6472';
+/* % del partido por puesto: cada línea contra su máximo de partido promedio (SES_REF.lin).
+   Para volver a una sola referencia para todos, poner SES_POS=false. */
+const SES_POS=true;
+const LN={F:'1ª-2ª línea',M:'3ª y centros',B:'Backs'},LC={F:'1ª-2ª',M:'3ª-C',B:'Backs'};
 const st=document.createElement('style');
 st.textContent=`.sr{margin-top:10px;padding:12px;border-radius:14px;background:rgba(61,111,224,.07);border:1px solid rgba(61,111,224,.18)}
 .sr-c{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
@@ -22,6 +26,9 @@ st.textContent=`.sr{margin-top:10px;padding:12px;border-radius:14px;background:r
 .sr-t b{font-size:17px;font-variant-numeric:tabular-nums}.sr-t i{font-style:normal;font-size:11px;opacity:.7;margin-left:1px}
 .sr-t em{display:block;font-style:normal;font-size:11px;font-weight:700;margin-top:2px;color:#1f4fb0;white-space:nowrap}
 .sr-t .mb{display:flex;height:5px;border-radius:3px;overflow:hidden;margin:4px 6px 0;gap:1px}
+.sr-t span.pl,.sw-v span.pl{all:unset;display:block;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sr-t span.pl{font-size:10.5px;font-weight:600;color:#1f4fb0}.sr-t span.pl.my{font-weight:800;text-decoration:underline}.sr-t.me span.pl{color:#fff}
+.sw-v span.pl{font-size:11px;opacity:.8}.sw-v span.pl.my{opacity:1;font-weight:800;color:#d91f2a}
 .sr-n{font-size:11px;opacity:.65;margin-top:8px;line-height:1.35}
 .sr-t.me em{color:#fff}
 .sr-t.me{background:linear-gradient(135deg,#8f1119,#d91f2a);border-color:transparent;color:#fff}.sr-t.me small,.sr-t.me i{opacity:.9}
@@ -29,7 +36,7 @@ st.textContent=`.sr{margin-top:10px;padding:12px;border-radius:14px;background:r
 .sw h3{margin:0 0 2px}.sw .sw-s{font-size:13px;opacity:.7;margin:0 0 12px}
 .sw-l{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-bottom:12px}
 .sw-l span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.sw-l i{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
-.sw-r{display:grid;grid-template-columns:30px 1fr 76px;align-items:center;gap:8px;margin:7px 0}
+.sw-r{display:grid;grid-template-columns:30px 1fr 104px;align-items:center;gap:8px;margin:7px 0}
 .sw-r>b{font-size:13px}.sw-r.me>b{color:#d91f2a}
 .sw-tr{position:relative;height:26px}
 .sw-bar{display:flex;height:100%;gap:2px}
@@ -37,7 +44,7 @@ st.textContent=`.sr{margin-top:10px;padding:12px;border-radius:14px;background:r
 .sw-bar span:first-child{border-radius:5px 0 0 5px}.sw-bar span:last-child{border-radius:0 5px 5px 0}.sw-bar span:only-child{border-radius:5px}
 .sw-p{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed rgba(127,127,127,.75)}
 .sw-v{text-align:right;font-size:12px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}.sw-v b{font-size:14px}.sw-v small{display:block;opacity:.7}
-.sw-x{position:relative;height:16px;margin:0 84px 0 38px;font-size:10.5px;opacity:.7}
+.sw-x{position:relative;height:16px;margin:0 112px 0 38px;font-size:10.5px;opacity:.7}
 .sw-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .sw details{margin-top:10px}.sw summary{cursor:pointer;font-size:13px;font-weight:600}
 .sw-tb{overflow-x:auto;margin-top:8px}.sw-tb table{border-collapse:collapse;font-size:12px;width:100%;font-variant-numeric:tabular-nums}
@@ -48,6 +55,16 @@ document.head.appendChild(st);
 const fm=n=>Number(n).toLocaleString('es-AR');
 const ref=()=>{const r=window.SES_REF;return r&&r.dist?r.dist:null};
 const pc=m=>{const r=ref();return r?Math.round(m/r*100):null};
+const linOf=ps=>{ps=String(ps||'').toUpperCase();if(!ps)return null;if(/PILAR|HOOKER|SEGUNDA|1°|2°/.test(ps))return'F';if(/ALA|OCTAVO|CENTRO|3°/.test(ps))return'M';return'B'};
+const lref=k=>{const r=window.SES_REF;return SES_POS&&r&&r.lin&&r.lin[k]?r.lin[k].dist:null};
+const byLine=()=>SES_POS&&window.SES_REF&&window.SES_REF.lin&&Object.keys(window.SES_REF.lin).length;
+/* línea de un jugador (id de datos.js) y líneas presentes en cada grupo de resistencia (res.js) */
+window.sesLinea=id=>{const P=window.DB&&DB.players&&DB.players.find(x=>String(x.id)===String(id));return P?linOf(P.pos):null};
+const glines=g=>{const J=(window.RES&&RES.jug)||[];const s=new Set(J.filter(j=>j.g===g).map(j=>sesLinea(j.id)).filter(Boolean));return'FMB'.split('').filter(k=>s.has(k)&&lref(k))};
+/* HTML con el % por línea para un grupo; ml = línea del jugador (app) */
+const plines=(m,g,ml,cls)=>{if(!byLine())return null;let ks=glines(g);if(ml&&lref(ml)&&!ks.includes(ml))ks=[...ks,ml];if(!ks.length)return null;
+ return ks.map(k=>`<span class="pl${k===ml?' my':''}">${k===ml?'Vos · ':''}${LC[k]} ${Math.round(m/lref(k)*100)}%</span>`).join('')};
+const refTxt=()=>byLine()?'máximo de partido promedio de cada puesto ('+'FMB'.split('').filter(lref).map(k=>LN[k]+' '+fm(lref(k))+' m').join(' · ')+', pestaña MÁXIMOS del GPS)':`máximo de partido promedio del plantel (${fm(ref())} m, pestaña MÁXIMOS del GPS)`;
 const isHiit=s=>/HIIT/i.test(s.met||'');
 const dm=f=>{const d=new Date(f+'T00:00');return d.getDate()+'/'+(d.getMonth()+1)};
 const DS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
@@ -65,15 +82,15 @@ function find(f,h){
  if(t){const k=sinH.find(x=>w1(x.met)&&t.includes(w1(x.met).toUpperCase()));if(k)return k;}
  return L.length===1&&(!h||!L[0].h)&&cs.length<=1?L[0]:null;
 }
-window.sesResumen=function(f,h,mg){
+window.sesResumen=function(f,h,mg,ml){
  const s=find(f,h);if(!s)return'';
  const zz=(s.p||[]).map(p=>`<span class="z" style="background:${RC[p.k]||OTRO}">${e(RN[p.k]||p.k)}${e(pv(p))}</span>`).join('');
  const chips=[s.met&&`<span class="k">${e(s.met)}</span>`,s.vam!==''&&s.vam!=null&&`<span>${e(s.vam)}${typeof s.vam==='number'?'%':''} VAM</span>`,zz,s.tt&&`<span>${e(s.tt)} de trabajo</span>`,s.dur&&`<span>${e(s.dur)} tiempo total</span>`].filter(Boolean).join('');
  const mb=i=>s.p?`<div class="mb">${s.p.map(p=>`<span style="flex:${p.m[i]||0};background:${RC[p.k]||OTRO}"></span>`).join('')}</div>`:'';
- const g=s.m.some(x=>x!=null)?`<div class="sr-h">Metros totales por grupo${ref()?' · % del partido':''}${mg?' · el tuyo en rojo':''}</div><div class="sr-g">${s.g.map((n,i)=>{if(s.m[i]==null)return'';const p=pc(s.m[i]);return`<div class="sr-t${n===mg?' me':''}"><small>GRUPO ${n}</small><b>${fm(s.m[i])}</b><i>m</i>${p!=null?`<em>${p}% partido</em>`:''}${mb(i)}</div>`}).join('')}</div>${ref()?`<div class="sr-n">% del partido = metros de la sesión ÷ máximo de partido promedio del plantel (${fm(ref())} m, pestaña MÁXIMOS del GPS).</div>`:''}`:'';
+ const g=s.m.some(x=>x!=null)?`<div class="sr-h">Metros totales por grupo${ref()?' · % del partido':''}${mg?' · el tuyo en rojo':''}</div><div class="sr-g">${s.g.map((n,i)=>{if(s.m[i]==null)return'';const p=pc(s.m[i]),pl=plines(s.m[i],n,n===mg?ml:null);return`<div class="sr-t${n===mg?' me':''}"><small>GRUPO ${n}</small><b>${fm(s.m[i])}</b><i>m</i>${pl!=null?pl:p!=null?`<em>${p}% partido</em>`:''}${mb(i)}</div>`}).join('')}</div>${ref()?`<div class="sr-n">% del partido = metros de la sesión ÷ ${refTxt()}.</div>`:''}`:'';
  return`<div class="sr">${chips?`<div class="sr-c">${chips}</div>`:''}${s.est?`<div class="sr-e">${e(s.est)}</div>`:''}${g}</div>`;
 };
-window.sesSemana=function(lunes,mg){
+window.sesSemana=function(lunes,mg,ml){
  if(!lunes)return'';
  const a=new Date(lunes+'T00:00'),b=new Date(a);b.setDate(a.getDate()+6);
  const S=(window.SESIONES||[]).filter(s=>{const d=new Date(s.f+'T00:00');return d>=a&&d<=b&&s.m&&s.m.some(x=>x)}).sort((x,y)=>(x.f+x.h).localeCompare(y.f+y.h));
@@ -90,12 +107,12 @@ window.sesSemana=function(lunes,mg){
  const legH=leg.map(L=>L.it.length===1?`<span><i style="background:${L.it[0].c}"></i>${e(L.k)} · ${e(L.it[0].n)}</span>`:`<span style="font-weight:600">${e(L.k)}:</span>${L.it.map(ac=>`<span><i style="background:${ac.c}"></i>${e(ac.n)}</span>`).join('')}`).join('');
  const rows=gs.map((g,gi)=>{const t=tot[gi];if(!t)return'';
   const segs=acts.map(ac=>{const v=val(ac,g);if(!v)return'';const pw=w(v);return`<span style="width:${pw}%;background:${ac.c}" title="${e(ac.lab+' · '+ac.n+': '+fm(v)+' m')}">${pw>=9?fm(v):''}</span>`}).join('');
-  const p=pc(t);
-  return`<div class="sw-r${g===mg?' me':''}"><b>G${g}</b><div class="sw-tr"><div class="sw-bar">${segs}</div>${R?`<div class="sw-p" style="left:${w(R)}%"></div>`:''}</div><div class="sw-v"><b>${fm(t)} m</b>${p!=null?`<small>${p}% partido</small>`:''}</div></div>`}).join('');
+  const p=pc(t),pl=plines(t,g,g===mg?ml:null);
+  return`<div class="sw-r${g===mg?' me':''}"><b>G${g}</b><div class="sw-tr"><div class="sw-bar">${segs}</div>${R?`<div class="sw-p" style="left:${w(R)}%"></div>`:''}</div><div class="sw-v"><b>${fm(t)} m</b>${pl!=null?pl:p!=null?`<small>${p}% partido</small>`:''}</div></div>`}).join('');
  const step=mx>9000?3000:2000,tk=[];for(let v=0;v<=mx;v+=step)tk.push(v);
  const ax=`<div class="sw-x">${tk.map(v=>`<span style="left:${w(v)}%">${fm(v)}</span>`).join('')}</div>`;
- const tb=`<div class="sw-tb"><table><thead><tr><th>Actividad</th>${gs.map(g=>`<th>G${g}</th>`).join('')}</tr></thead><tbody>${acts.map(ac=>`<tr><td><i style="background:${ac.c}"></i>${e(ac.lab)} · ${e(ac.n)}</td>${gs.map(g=>`<td>${fm(val(ac,g))}</td>`).join('')}</tr>`).join('')}<tr class="t"><td>Total semana</td>${tot.map(t=>`<td>${fm(t)}</td>`).join('')}</tr>${R?`<tr class="t"><td>% del partido</td>${tot.map(t=>`<td>${pc(t)}%</td>`).join('')}</tr>`:''}</tbody></table></div>`;
- return`<div class="card sw"><h3>Resumen de la semana · metros de campo</h3><p class="sw-s">Volumen de cada actividad por grupo y total semanal${R?`. La línea punteada marca 1 partido (${fm(R)} m, máximo de partido promedio del plantel)`:''}${mg?'. Tu grupo en rojo':''}.</p>
+ const tb=`<div class="sw-tb"><table><thead><tr><th>Actividad</th>${gs.map(g=>`<th>G${g}</th>`).join('')}</tr></thead><tbody>${acts.map(ac=>`<tr><td><i style="background:${ac.c}"></i>${e(ac.lab)} · ${e(ac.n)}</td>${gs.map(g=>`<td>${fm(val(ac,g))}</td>`).join('')}</tr>`).join('')}<tr class="t"><td>Total semana</td>${tot.map(t=>`<td>${fm(t)}</td>`).join('')}</tr>${byLine()?'FMB'.split('').filter(lref).map(k=>`<tr class="t"><td>% partido · ${LN[k]}</td>${tot.map((t,gi)=>`<td>${glines(gs[gi]).includes(k)?Math.round(t/lref(k)*100)+'%':'–'}</td>`).join('')}</tr>`).join(''):R?`<tr class="t"><td>% del partido</td>${tot.map(t=>`<td>${pc(t)}%</td>`).join('')}</tr>`:''}</tbody></table></div>`;
+ return`<div class="card sw"><h3>Resumen de la semana · metros de campo</h3><p class="sw-s">Volumen de cada actividad por grupo y total semanal${R?`. La línea punteada marca 1 partido (${fm(R)} m, máximo de partido promedio del plantel)${byLine()?'; el % de cada grupo se calcula contra el '+refTxt()+'. Un guion: no hay jugadores de ese puesto en el grupo':''}`:''}${mg?'. Tu grupo en rojo':''}.</p>
  <div class="sw-l">${legH}${R?`<span><i style="background:none;border-left:2px dashed rgba(127,127,127,.75);border-radius:0;width:0"></i>1 partido</span>`:''}</div>${rows}${ax}
  <details><summary>Ver metros por actividad</summary>${tb}</details></div>`;
 };
