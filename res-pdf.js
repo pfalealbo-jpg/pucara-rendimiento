@@ -21,7 +21,7 @@ window.resPDF=function(){
  const o=[],T=(x,y,s,sz,b,c)=>o.push(`BT /${b?'F2':'F1'} ${sz} Tf ${c||'0.08 0.1 0.15'} rg ${x.toFixed(1)} ${y.toFixed(1)} Td (${lat(s)}) Tj ET`);
  o.push(`0.937 0.945 0.965 rg 0 0 ${W} ${H} re f`);
  T(M,H-46,'Grupos de trabajo de resistencia',22,1);
- T(M,H-64,'Pucará Rugby M19 · Test de 1000 m'+(R.test?' del '+R.test:'')+' · cada grupo trabaja con su VAM de referencia',10,0,'0.35 0.38 0.45');
+ T(M,H-64,'Pucará Rugby M19 · Test de 1000 m'+(R.test?' del '+R.test:'')+' · cada grupo trabaja con su VFA de referencia',10,0,'0.35 0.38 0.45');
  const cw=(W-2*M-GAP*(COLS-1))/COLS;let y=H-84;
  for(let i=0;i<R.grupos.length;i+=COLS){
   const fila=R.grupos.slice(i,i+COLS),js=fila.map(g=>R.jug.filter(j=>j.g===g.g));
@@ -35,7 +35,7 @@ window.resPDF=function(){
    const v=f(g.ref,2),u=' m/s';
    T(x+cw-12-tw(u,9),y+h-HEAD+11,u,9,1,'1 1 1');
    T(x+cw-12-tw(u,9)-tw(v,17),y+h-HEAD+11,v,17,1,'1 1 1');
-   T(x+cw-12-tw('VAM REF.',7),y+h-HEAD+30,'VAM REF.',7,1,'0.9 0.92 1');
+   T(x+cw-12-tw('VFA REF.',7),y+h-HEAD+30,'VFA REF.',7,1,'0.9 0.92 1');
    js[k].forEach((j,n)=>{const ly=y+h-HEAD-ROW*(n+1)+1,t=mmss(j.s);
     T(x+12,ly,j.n.length>26?j.n.slice(0,25)+'…':j.n,9.5,0);
     T(x+cw-12-tw(t,9.5),ly,t,9.5,1,'0.122 0.31 0.69');
