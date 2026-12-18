@@ -38,6 +38,7 @@ st.textContent=`.sr{margin-top:10px;padding:12px;border-radius:14px;background:r
 .sr-c .gk{background:#0f7a4a;color:#fff}
 .sw-g2{display:flex;margin-top:3px;font-variant-numeric:tabular-nums}.sw-g2>i{flex:none}.sw-g2 .b{flex:none;height:16px;border-radius:4px;background:#0f7a4a;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
 .sw-g2.t{margin-top:2px;font-size:11px;font-weight:600;color:#0f7a4a;white-space:normal;line-height:1.3}.sw-g2.t span{flex:1;min-width:0}.sw-v span.gv{all:unset;display:block;font-size:11px;font-weight:700;color:#0f7a4a;white-space:nowrap}
+.sr-t.st{background:rgba(224,138,0,.08);border-color:rgba(224,138,0,.35)}.sr-t.st span.gp{white-space:normal}
 .sr-t.me{background:linear-gradient(135deg,#8f1119,#d91f2a);border-color:transparent;color:#fff}.sr-t.me small,.sr-t.me i{opacity:.9}
 .sw{padding:14px 16px;border-radius:16px;margin-bottom:14px}
 .sw h3{margin:0 0 2px}.sw .sw-s{font-size:13px;opacity:.7;margin:0 0 12px}
@@ -104,9 +105,10 @@ window.sesResumen=function(f,h,mg,ml){
   return`<span class="gp">${plan&&s.m[i]?`GPS ${fm(d)} m · ${Math.round(d/s.m[i]*100)}% del plan`:'GPS por puesto'}${gpl(i)}<small>${k}${hs}</small></span>`};
  const tile=(n,i)=>{const pm=s.m[i],d=gd(i);if(pm==null&&d==null)return'';const v=pm!=null?pm:d;const p=pc(v),pl=plines(v,n,n===mg?ml:null);
   return`<div class="sr-t${n===mg?' me':''}"><small>GRUPO ${n}</small><b>${fm(v)}</b><i>m</i>${pm==null?'':pl!=null?pl:p!=null?`<em>${p}% partido</em>`:''}${pm!=null?mb(i):''}${gl(i)}</div>`};
+ const st=x=>{const r=x.l&&lref(x.l),rh=x.l&&hrefL(x.l),rs=x.l&&srefL(x.l);return`<div class="sr-t st"><small>SIN TEST</small><b>${fm(x.d)}</b><i>m</i><span class="gp">${e(x.n)}${x.l?` · ${LC[x.l]}`:''}<span class="gl">${r?`${Math.round(x.d/r*100)}% del partido`:''}</span>${x.h!=null?`<span class="gl gh">HSR ${fm(x.h)} m${rh?` · ${Math.round(x.h/rh*100)}%`:''}</span>`:''}${x.s!=null?`<span class="gl gh">Sprint ${fm(x.s)} m${rs?` · ${Math.round(x.s/rs*100)}%`:''}</span>`:''}</span></div>`};
  const sg=G&&G.sg&&G.sg.length?`<div class="sr-n">GPS sin grupo (no hicieron el test de 1000 m): ${G.sg.map(x=>`${e(x.n)}${x.l?` (${LC[x.l]})`:''} ${fm(x.d)} m${x.l&&lref(x.l)?` (${Math.round(x.d/lref(x.l)*100)}%)`:''}, HSR ${fm(x.h)} m${x.l&&hrefL(x.l)?` (${Math.round(x.h/hrefL(x.l)*100)}%)`:''}`).join(' · ')}.</div>`:'';
  const gn=G?`<div class="sr-n">${plan?'GPS = metros reales (STATSports, incluye pausas) promedio de los jugadores del grupo con GPS y % del plan cumplido; debajo, por puesto: metros y HSR con su % del máximo de partido de ese puesto (entre paréntesis, cuántos jugadores).':'Sin metros planificados: valores reales del GPS (STATSports), promedio de los jugadores del grupo con GPS; por puesto, metros y HSR con su % del máximo de partido de ese puesto.'}</div>`:'';
- const g=(plan||G)?`<div class="sr-h">${plan?'Metros por grupo (plan)':'Metros por grupo (GPS)'}${G&&plan?' · GPS real':''}${ref()?' · % del partido':''}${mg?' · el tuyo en rojo':''}</div><div class="sr-g${G?' gw':''}">${s.g.map(tile).join('')}</div>${gn}${sg}${ref()?`<div class="sr-n">% del partido = metros de la sesión ÷ ${refTxt()}.</div>`:''}`:'';
+ const g=(plan||G)?`<div class="sr-h">${plan?'Metros por grupo (plan)':'Metros por grupo (GPS)'}${G&&plan?' · GPS real':''}${ref()?' · % del partido':''}${mg?' · el tuyo en rojo':''}</div><div class="sr-g${G?' gw':''}">${s.g.map(tile).join('')}${G&&G.sg?G.sg.map(st).join(''):''}</div>${gn}${G&&G.sg&&G.sg.length?'<div class="sr-n">Sin test = jugadores con GPS que no hicieron el test de 1000 m (sin grupo).</div>':''}${ref()?`<div class="sr-n">% del partido = metros de la sesión ÷ ${refTxt()}.</div>`:''}`:'';
  return`<div class="sr">${chips?`<div class="sr-c">${chips}</div>`:''}${s.est?`<div class="sr-e">${e(s.est)}</div>`:''}${g}</div>`;
 };
 window.sesSemana=function(lunes,mg,ml){
