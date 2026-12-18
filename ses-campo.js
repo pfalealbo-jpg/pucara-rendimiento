@@ -34,9 +34,10 @@ st.textContent=`.sr{margin-top:10px;padding:12px;border-radius:14px;background:r
 .sr-t.me em{color:#fff}
 .sr-t span.gp{all:unset;display:block;margin-top:3px;font-size:11px;font-weight:700;line-height:1.3;color:#0f7a4a;white-space:nowrap;font-variant-numeric:tabular-nums}.sr-t span.gp small{display:block;font-size:10px;font-weight:600;opacity:.8;letter-spacing:0;white-space:normal}
 .sr-t.me span.gp{color:#fff}.sr-g.gw{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
-.sr-t span.gl{all:unset;display:block;font-size:10.5px;font-weight:600;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}.sr-t.no b{opacity:.45}
+.sr-t span.gl.gh{font-weight:500;opacity:.85;margin-bottom:2px}.sr-t span.gl{all:unset;display:block;font-size:10.5px;font-weight:600;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}.sr-t.no b{opacity:.45}
 .sr-c .gk{background:#0f7a4a;color:#fff}
-.sw-gb{position:absolute;left:0;bottom:-7px;height:5px;border-radius:3px;background:#0f7a4a}.sw-v span.gv{all:unset;display:block;font-size:11px;font-weight:700;color:#0f7a4a;white-space:nowrap}
+.sw-g2{display:flex;margin-top:3px;font-variant-numeric:tabular-nums}.sw-g2>i{flex:none}.sw-g2 .b{flex:none;height:16px;border-radius:4px;background:#0f7a4a;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.sw-g2.t{margin-top:2px;font-size:11px;font-weight:600;color:#0f7a4a;white-space:normal;line-height:1.3}.sw-g2.t span{flex:1;min-width:0}.sw-v span.gv{all:unset;display:block;font-size:11px;font-weight:700;color:#0f7a4a;white-space:nowrap}
 .sr-t.me{background:linear-gradient(135deg,#8f1119,#d91f2a);border-color:transparent;color:#fff}.sr-t.me small,.sr-t.me i{opacity:.9}
 .sw{padding:14px 16px;border-radius:16px;margin-bottom:14px}
 .sw h3{margin:0 0 2px}.sw .sw-s{font-size:13px;opacity:.7;margin:0 0 12px}
@@ -56,12 +57,15 @@ st.textContent=`.sr{margin-top:10px;padding:12px;border-radius:14px;background:r
 .sw-tb{overflow-x:auto;margin-top:8px}.sw-tb table{border-collapse:collapse;font-size:12px;width:100%;font-variant-numeric:tabular-nums}
 .sw-tb th,.sw-tb td{padding:5px 6px;text-align:right;border-bottom:1px solid rgba(127,127,127,.18);white-space:nowrap}
 .sw-tb th:first-child,.sw-tb td:first-child{text-align:left}.sw-tb tr.t td{font-weight:700}
+.sw-gt{margin-top:14px}.sw-gt h4{margin:0 0 4px;font-size:14px;color:#0f7a4a}.sw-tb tr.g1 td{border-top:2px solid rgba(127,127,127,.3)}.sw-gt td b{color:#0f7a4a}.sw-gt th:nth-child(2),.sw-gt td:nth-child(2){text-align:left}
 .sw-tb td i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}`;
 document.head.appendChild(st);
 const fm=n=>Number(n).toLocaleString('es-AR');
 const ref=()=>{const r=window.SES_REF;return r&&r.dist?r.dist:null};
 const pc=m=>{const r=ref();return r?Math.round(m/r*100):null};
 const linOf=ps=>{ps=String(ps||'').toUpperCase();if(!ps)return null;if(/PILAR|HOOKER|SEGUNDA|1°|2°/.test(ps))return'F';if(/ALA|OCTAVO|CENTRO|3°/.test(ps))return'M';return'B'};
+const hrefL=k=>{const r=window.SES_REF;return r&&r.lin&&r.lin[k]&&r.lin[k].hsr?r.lin[k].hsr:null};
+const srefL=k=>{const r=window.SES_REF;return r&&r.lin&&r.lin[k]&&r.lin[k].spr?r.lin[k].spr:null};
 const lref=k=>{const r=window.SES_REF;return SES_POS&&r&&r.lin&&r.lin[k]?r.lin[k].dist:null};
 const byLine=()=>SES_POS&&window.SES_REF&&window.SES_REF.lin&&Object.keys(window.SES_REF.lin).length;
 /* línea de un jugador (id de datos.js) y líneas presentes en cada grupo de resistencia (res.js) */
@@ -70,7 +74,7 @@ const glines=g=>{const J=(window.RES&&RES.jug)||[];const s=new Set(J.filter(j=>j
 /* HTML con el % por línea para un grupo; ml = línea del jugador (app) */
 const plines=(m,g,ml,cls)=>{if(!byLine())return null;let ks=glines(g);if(ml&&lref(ml)&&!ks.includes(ml))ks=[...ks,ml];if(!ks.length)return null;
  return ks.map(k=>`<span class="pl${k===ml?' my':''}">${k===ml?'Vos · ':''}${LC[k]} ${Math.round(m/lref(k)*100)}%</span>`).join('')};
-const refTxt=()=>byLine()?'máximo de partido promedio de cada puesto ('+'FMB'.split('').filter(lref).map(k=>LN[k]+' '+fm(lref(k))+' m').join(' · ')+', pestaña MÁXIMOS del GPS)':`máximo de partido promedio del plantel (${fm(ref())} m, pestaña MÁXIMOS del GPS)`;
+const refTxt=()=>byLine()?'máximo de partido promedio de cada puesto ('+'FMB'.split('').filter(lref).map(k=>LN[k]+' '+fm(lref(k))+' m'+(hrefL(k)?' / HSR '+fm(hrefL(k))+' m':'')).join(' · ')+', pestaña MÁXIMOS del GPS)':`máximo de partido promedio del plantel (${fm(ref())} m, pestaña MÁXIMOS del GPS)`;
 const isHiit=s=>/HIIT/i.test(s.met||'');
 const dm=f=>{const d=new Date(f+'T00:00');return d.getDate()+'/'+(d.getMonth()+1)};
 const DS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
@@ -95,13 +99,13 @@ window.sesResumen=function(f,h,mg,ml){
  const mb=i=>s.p?`<div class="mb">${s.p.map(p=>`<span style="flex:${p.m[i]||0};background:${RC[p.k]||OTRO}"></span>`).join('')}</div>`:'';
  const G=s.gps,gd=i=>G&&G.d&&G.d[i]!=null?G.d[i]:null,plan=s.m.some(x=>x!=null);
  /* GPS real del grupo: total y % del plan, y por puesto (metros y % del partido de ese puesto) */
- const gpl=i=>{const L=G.pl&&G.pl[i]||{};return'FMB'.split('').filter(k=>L[k]).map(k=>{const[m,n]=L[k],r=lref(k);return`<span class="gl">${LC[k]}${n>1?` (${n})`:''} ${fm(m)} m${r?` · ${Math.round(m/r*100)}%`:''}</span>`}).join('')};
- const gl=i=>{const d=gd(i);if(d==null)return'';const hs=G.h&&G.h[i]?`HSR ${fm(G.h[i])} m`:'';const k=G.k&&G.k[i]?`${G.k[i]} jug. · `:'';
+ const gpl=i=>{const L=G.pl&&G.pl[i]||{};return'FMB'.split('').filter(k=>L[k]).map(k=>{const[m,n]=L[k],r=lref(k);const h=L[k][2],rh=hrefL(k);return`<span class="gl">${LC[k]}${n>1?` (${n})`:''} ${fm(m)} m${r?` · ${Math.round(m/r*100)}%`:''}</span>${h!=null?`<span class="gl gh">HSR ${fm(h)} m${rh?` · ${Math.round(h/rh*100)}%`:''}</span>`:''}`}).join('')};
+ const gl=i=>{const d=gd(i);if(d==null)return'';const hs=G.h&&G.h[i]&&!(G.pl&&G.pl[i]&&Object.keys(G.pl[i]).length)?`HSR ${fm(G.h[i])} m`:'';const k=G.k&&G.k[i]?`${G.k[i]} jug.${hs?' · ':''}`:'';
   return`<span class="gp">${plan&&s.m[i]?`GPS ${fm(d)} m · ${Math.round(d/s.m[i]*100)}% del plan`:'GPS por puesto'}${gpl(i)}<small>${k}${hs}</small></span>`};
  const tile=(n,i)=>{const pm=s.m[i],d=gd(i);if(pm==null&&d==null)return'';const v=pm!=null?pm:d;const p=pc(v),pl=plines(v,n,n===mg?ml:null);
   return`<div class="sr-t${n===mg?' me':''}"><small>GRUPO ${n}</small><b>${fm(v)}</b><i>m</i>${pm==null?'':pl!=null?pl:p!=null?`<em>${p}% partido</em>`:''}${pm!=null?mb(i):''}${gl(i)}</div>`};
- const sg=G&&G.sg&&G.sg.length?`<div class="sr-n">GPS sin grupo (no hicieron el test de 1000 m): ${G.sg.map(x=>`${e(x.n)}${x.l?` (${LC[x.l]})`:''} ${fm(x.d)} m${x.l&&lref(x.l)?` · ${Math.round(x.d/lref(x.l)*100)}%`:''}`).join(' · ')}.</div>`:'';
- const gn=G?`<div class="sr-n">${plan?'GPS = metros reales (STATSports, incluye pausas) promedio de los jugadores del grupo con GPS y % del plan cumplido; debajo, por puesto: metros y % del partido de ese puesto (entre paréntesis, cuántos jugadores).':'Sin metros planificados: valores reales del GPS (STATSports), promedio de los jugadores del grupo con GPS; por puesto, metros y % del partido de ese puesto.'}</div>`:'';
+ const sg=G&&G.sg&&G.sg.length?`<div class="sr-n">GPS sin grupo (no hicieron el test de 1000 m): ${G.sg.map(x=>`${e(x.n)}${x.l?` (${LC[x.l]})`:''} ${fm(x.d)} m${x.l&&lref(x.l)?` (${Math.round(x.d/lref(x.l)*100)}%)`:''}, HSR ${fm(x.h)} m${x.l&&hrefL(x.l)?` (${Math.round(x.h/hrefL(x.l)*100)}%)`:''}`).join(' · ')}.</div>`:'';
+ const gn=G?`<div class="sr-n">${plan?'GPS = metros reales (STATSports, incluye pausas) promedio de los jugadores del grupo con GPS y % del plan cumplido; debajo, por puesto: metros y HSR con su % del máximo de partido de ese puesto (entre paréntesis, cuántos jugadores).':'Sin metros planificados: valores reales del GPS (STATSports), promedio de los jugadores del grupo con GPS; por puesto, metros y HSR con su % del máximo de partido de ese puesto.'}</div>`:'';
  const g=(plan||G)?`<div class="sr-h">${plan?'Metros por grupo (plan)':'Metros por grupo (GPS)'}${G&&plan?' · GPS real':''}${ref()?' · % del partido':''}${mg?' · el tuyo en rojo':''}</div><div class="sr-g${G?' gw':''}">${s.g.map(tile).join('')}</div>${gn}${sg}${ref()?`<div class="sr-n">% del partido = metros de la sesión ÷ ${refTxt()}.</div>`:''}`:'';
  return`<div class="sr">${chips?`<div class="sr-c">${chips}</div>`:''}${s.est?`<div class="sr-e">${e(s.est)}</div>`:''}${g}</div>`;
 };
@@ -124,15 +128,25 @@ window.sesSemana=function(lunes,mg,ml){
  const R=ref(),mx=Math.max(...tot,...real.map(x=>x||0),R||0)*1.06,w=v=>v/mx*100;
  const leg=[];acts.forEach(ac=>{let L=leg.find(x=>x.k===ac.lab);if(!L)leg.push(L={k:ac.lab,it:[]});L.it.push(ac)});
  const legH=leg.map(L=>L.it.length===1?`<span><i style="background:${L.it[0].c}"></i>${e(L.k)} · ${e(L.it[0].n)}</span>`:`<span style="font-weight:600">${e(L.k)}:</span>${L.it.map(ac=>`<span><i style="background:${ac.c}"></i>${e(ac.n)}</span>`).join('')}`).join('');
+ /* GPS real debajo de su actividad (ej. fartlek): barra verde con los metros, alineada donde empieza esa sesión, y debajo por puesto: metros y % del partido de ese puesto */
+ const gbar=g=>SG.filter(s=>s.m&&s.m.some(x=>x)).map(s=>{const v=gv(s,g);if(v==null)return'';let off=0;for(const ac of acts){if(ac.s===s)break;off+=val(ac,g)}
+  const L=s.gps.pl&&s.gps.pl[s.g.indexOf(g)]||{};const pt='FMB'.split('').filter(k=>L[k]).map(k=>`${LC[k]}${L[k][1]>1?` (${L[k][1]})`:''} ${fm(L[k][0])} m${lref(k)?` · ${Math.round(L[k][0]/lref(k)*100)}%`:''}`).join(' · ');
+  return`<div class="sw-g2"><i style="width:${w(off)}%"></i><span class="b" style="width:${w(v)}%" title="GPS real ${e(w1(s.met))}: ${fm(v)} m">GPS ${fm(v)} m</span></div>${pt?`<div class="sw-g2 t"><i style="width:${w(off)}%"></i><span>${pt}</span></div>`:''}`}).join('');
  const rows=gs.map((g,gi)=>{const t=tot[gi];if(!t)return'';
   const segs=acts.map(ac=>{const v=val(ac,g);if(!v)return'';const pw=w(v);return`<span style="width:${pw}%;background:${ac.c}" title="${e(ac.lab+' · '+ac.n+': '+fm(v)+' m')}">${pw>=9?fm(v):''}</span>`}).join('');
   const p=pc(t),pl=plines(t,g,g===mg?ml:null);
-  return`<div class="sw-r${g===mg?' me':''}"><b>G${g}</b><div class="sw-tr"><div class="sw-bar">${segs}</div>${real[gi]!=null?`<div class="sw-gb" style="width:${w(real[gi])}%" title="GPS real: ${fm(real[gi])} m"></div>`:''}${R?`<div class="sw-p" style="left:${w(R)}%"></div>`:''}</div><div class="sw-v"><b>${fm(t)} m</b>${pl!=null?pl:p!=null?`<small>${p}% partido</small>`:''}${real[gi]!=null?`<span class="gv">GPS ${fm(real[gi])} m</span>`:''}</div></div>`}).join('');
+  return`<div class="sw-r${g===mg?' me':''}"><b>G${g}</b><div><div class="sw-tr"><div class="sw-bar">${segs}</div>${R?`<div class="sw-p" style="left:${w(R)}%"></div>`:''}</div></div><div class="sw-v"><b>${fm(t)} m</b>${pl!=null?pl:p!=null?`<small>${p}% partido</small>`:''}</div></div>`}).join('');
  const step=mx>9000?3000:2000,tk=[];for(let v=0;v<=mx;v+=step)tk.push(v);
  const ax=`<div class="sw-x">${tk.map(v=>`<span style="left:${w(v)}%">${fm(v)}</span>`).join('')}</div>`;
+ /* Plan vs GPS: una tabla por sesión medida, una fila por grupo y puesto */
+ const pc2=(a,b)=>a!=null&&b?Math.round(a/b*100)+'%':'–';
+ const gtab=SG.map(s=>{const G=s.gps,rows=[],P=x=>'';s.g.forEach((g,i)=>{const L=G.pl&&G.pl[i]||{};'FMB'.split('').filter(k=>L[k]).forEach((k,j)=>{const[m,n,h,sp]=L[k];
+   rows.push(`<tr${j===0?' class="g1"':''}><td>${j===0?'G'+g:''}</td><td>${LN[k]}</td><td>${n}</td>${P(`<td>${s.m[i]!=null?fm(s.m[i]):'–'}</td>`)}<td><b>${fm(m)}</b></td>${P(`<td>${pc2(m,s.m[i])}</td>`)}<td><b>${pc2(m,lref(k))}</b></td><td>${h!=null?fm(h):'–'}</td><td><b>${pc2(h,hrefL(k))}</b></td><td>${sp!=null?fm(sp):'–'}</td><td><b>${pc2(sp,srefL(k))}</b></td></tr>`)})});
+  (G.sg||[]).forEach((x,j)=>rows.push(`<tr${j===0?' class="g1"':''}><td>${j===0?'Sin grupo':''}</td><td>${e(x.n)}${x.l?' · '+LC[x.l]:''}</td><td>1</td>${P('<td>–</td>')}<td><b>${fm(x.d)}</b></td>${P('<td>–</td>')}<td><b>${x.l?pc2(x.d,lref(x.l)):'–'}</b></td><td>${fm(x.h)}</td><td><b>${x.l?pc2(x.h,hrefL(x.l)):'–'}</b></td><td>${x.s!=null?fm(x.s):'–'}</td><td><b>${x.l&&x.s!=null?pc2(x.s,srefL(x.l)):'–'}</b></td></tr>`));
+  return`<div class="sw-gt"><h4>GPS · ${e(s.met)} ${dname(s.f)} ${dm(s.f)}</h4><div class="sw-tb"><table><thead><tr><th>Grupo</th><th>Puesto</th><th>Jug.</th>${P('<th>Plan (m)</th>')}<th>GPS (m)</th>${P('<th>% del plan</th>')}<th>% del partido</th><th>HSR (m)</th><th>% HSR del partido</th><th>Sprint (m)</th><th>% sprint del partido</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></div>`}).join('')+(SG.length?`<p class="sw-s" style="margin-top:6px">GPS = metros reales (STATSports, promedio de los jugadores con GPS de ese grupo y puesto). % del partido = GPS ÷ máximo de partido promedio de ese puesto (${'FMB'.split('').filter(lref).map(k=>LN[k]+' '+fm(lref(k))+' m'+(hrefL(k)?', HSR '+fm(hrefL(k))+' m':'')+(srefL(k)?', sprint '+fm(srefL(k))+' m':'')).join(' · ')}).</p>`:'');
  const tb=`<div class="sw-tb"><table><thead><tr><th>Actividad</th>${gs.map(g=>`<th>G${g}</th>`).join('')}</tr></thead><tbody>${acts.map(ac=>`<tr><td><i style="background:${ac.c}"></i>${e(ac.lab)} · ${e(ac.n)}</td>${gs.map(g=>`<td>${fm(val(ac,g))}</td>`).join('')}</tr>`).join('')}<tr class="t"><td>Total semana (plan)</td>${tot.map(t=>`<td>${fm(t)}</td>`).join('')}</tr>${SG.length?SG.map(s=>`<tr><td><i style="background:#0f7a4a"></i>GPS · ${e(w1(s.met))} ${dname(s.f)} ${dm(s.f)}</td>${gs.map(g=>{const v=gv(s,g);return`<td>${v==null?'–':fm(v)}</td>`}).join('')}</tr>`).join('')+`<tr class="t"><td>Total medido con GPS</td>${real.map(v=>`<td>${v==null?'–':fm(v)}</td>`).join('')}</tr>`:''}${byLine()?'FMB'.split('').filter(lref).map(k=>`<tr class="t"><td>% partido · ${LN[k]}</td>${tot.map((t,gi)=>`<td>${glines(gs[gi]).includes(k)?Math.round(t/lref(k)*100)+'%':'–'}</td>`).join('')}</tr>`).join(''):R?`<tr class="t"><td>% del partido</td>${tot.map(t=>`<td>${pc(t)}%</td>`).join('')}</tr>`:''}</tbody></table></div>`;
- return`<div class="card sw"><h3>Resumen de la semana · metros de campo</h3><p class="sw-s">Volumen de cada actividad por grupo y total semanal${R?`. La línea punteada marca 1 partido (${fm(R)} m, máximo de partido promedio del plantel)${byLine()?'; el % de cada grupo se calcula contra el '+refTxt()+'. Un guion: no hay jugadores de ese puesto en el grupo':''}`:''}${SG.length?'. En verde, los metros reales del GPS en las sesiones medidas (promedio de los jugadores del grupo con GPS; incluye bloques sin plan como ACC + COD)':''}${mg?'. Tu grupo en rojo':''}.</p>
- <div class="sw-l">${legH}${SG.length?`<span><i style="background:#0f7a4a;height:5px"></i>GPS real</span>`:''}${R?`<span><i style="background:none;border-left:2px dashed rgba(127,127,127,.75);border-radius:0;width:0"></i>1 partido</span>`:''}</div>${rows}${ax}
- <details><summary>Ver metros por actividad</summary>${tb}</details></div>`;
+ return`<div class="card sw"><h3>Resumen de la semana · metros de campo</h3><p class="sw-s">Volumen de cada actividad por grupo y total semanal${R?`. La línea punteada marca 1 partido (${fm(R)} m, máximo de partido promedio del plantel)${byLine()?'; el % de cada grupo se calcula contra el '+refTxt()+'. Un guion: no hay jugadores de ese puesto en el grupo':''}`:''}${SG.length?'. Debajo, las tablas GPS de cada sesión medida':''}${mg?'. Tu grupo en rojo':''}.</p>
+ <div class="sw-l">${legH}${R?`<span><i style="background:none;border-left:2px dashed rgba(127,127,127,.75);border-radius:0;width:0"></i>1 partido</span>`:''}</div>${rows}${ax}
+ ${gtab}<details><summary>Ver metros por actividad</summary>${tb}</details></div>`;
 };
 })();
