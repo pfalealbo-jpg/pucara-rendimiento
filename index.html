@@ -443,12 +443,12 @@ function tick(){
 }
 setInterval(tick,1000);
 
-/* ===== Grupos de resistencia (res.js): grupo, jugador, tiempo 1000 m y VAM ref. del grupo ===== */
+/* ===== Grupos de resistencia (res.js): grupo, jugador, tiempo 1000 m y VFA ref. del grupo ===== */
 function resCard(){
  const R=window.RES;if(!R||!R.grupos||!R.grupos.length)return'';
  const f=(x,d)=>Number(x).toFixed(d).replace('.',','),mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
  const j=R.jug.find(x=>String(x.id)===String(S.user)),mg=j&&j.g;
- const grp=g=>`<div class="rgc${g.g===mg?' me':''}"><div class="rgh"><div class="rgn"><small>GRUPO</small>${g.g}</div>${g.g===mg?'<b>Tu grupo</b>':''}<div class="rgv"><small>VAM ref.</small><b>${f(g.ref,2)}</b> m/s</div></div>
+ const grp=g=>`<div class="rgc${g.g===mg?' me':''}"><div class="rgh"><div class="rgn"><small>GRUPO</small>${g.g}</div>${g.g===mg?'<b>Tu grupo</b>':''}<div class="rgv"><small>VFA ref.</small><b>${f(g.ref,2)}</b> m/s</div></div>
   <ul class="rgl">${R.jug.filter(x=>x.g===g.g).map(x=>`<li${x===j?' class="yo"':''}><span>${esc(x.n)}</span><span class="t">${mmss(x.s)}</span></li>`).join('')}</ul></div>`;
  const g=mg&&R.grupos.find(x=>x.g===mg);
  const top=g?grp(g):`<p class="mute" style="margin:0 0 10px">${S.user==='libre'?'Elegí tu nombre para ver tu grupo.':'No figurás en el test de 1000 m'+(R.test?' del '+esc(R.test):'')+'. Consultá al PF.'}</p>`;

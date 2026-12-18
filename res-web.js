@@ -1,5 +1,5 @@
 /* Grupos de trabajo de resistencia (res.js, planilla PLANIFICACIÓN DE RESISTENCIA) en la sección Campo.
-   Muestra solo: grupo, jugador, tiempo 1000 m y VAM de referencia del grupo (pedido del usuario). */
+   Muestra solo: grupo, jugador, tiempo 1000 m y VFA de referencia del grupo (pedido del usuario). */
 (()=>{
 const R=window.RES,host=document.getElementById('s-campo');
 if(!R||!R.grupos||!R.grupos.length||!host)return;
@@ -28,9 +28,9 @@ st.textContent=`#resistencia .rg-grid{display:grid;grid-template-columns:repeat(
 document.head.appendChild(st);
 const card=document.createElement('div');card.className='card';card.style.marginTop='16px';card.id='resistencia';
 card.innerHTML=`<div class="rg-top"><div><h3>Grupos de trabajo de resistencia</h3>
-<p class="sub">Según el test de 1000 m${R.test?' del '+e(R.test):''}. Cada grupo trabaja con su VAM de referencia.</p></div>
+<p class="sub">Según el test de 1000 m${R.test?' del '+e(R.test):''}. Cada grupo trabaja con su VFA de referencia.</p></div>
 <button class="rg-pdf" type="button" onclick="resDescargar(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>Descargar PDF</button></div>
-<div class="rg-grid">${R.grupos.map(g=>`<div class="rg-c"><div class="rg-h"><div class="rg-n"><small>GRUPO</small>${g.g}</div><div class="rg-v"><small>VAM ref.</small><b>${f(g.ref,2)}</b><span>m/s</span></div></div>
+<div class="rg-grid">${R.grupos.map(g=>`<div class="rg-c"><div class="rg-h"><div class="rg-n"><small>GRUPO</small>${g.g}</div><div class="rg-v"><small>VFA ref.</small><b>${f(g.ref,2)}</b><span>m/s</span></div></div>
 <ul class="rg-l">${R.jug.filter(j=>j.g===g.g).map(j=>`<li><span>${j.id!=null?`<a href="#jugador-${j.id}">${e(j.n)}</a>`:e(j.n)}</span><span class="t">${mmss(j.s)}</span></li>`).join('')}</ul></div>`).join('')}</div>
 <p class="note" style="margin-top:12px">Tiempo del test de 1000 m al lado de cada jugador. Se actualiza sola desde la planilla de resistencia.</p>`;
 host.appendChild(card);

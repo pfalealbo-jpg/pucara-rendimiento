@@ -74,7 +74,7 @@ const isHiit=s=>/HIIT/i.test(s.met||'');
 const dm=f=>{const d=new Date(f+'T00:00');return d.getDate()+'/'+(d.getMonth()+1)};
 const DS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const dname=f=>DS[new Date(f+'T00:00').getDay()];
-const pv=p=>p.lo!=null?` ${p.lo}–${p.hi}% VAM`:'';
+const pv=p=>p.lo!=null?` ${p.lo}–${p.hi}% VFA`:'';
 const w1=s=>String(s||'').split(/[\s(]/)[0];
 /* Busca la sesión de esa fecha y hora; si la fila de la planilla no tiene hora, la empareja por el nombre (ej. "Resistencia: Fartlek"). */
 function find(f,h){
@@ -90,7 +90,7 @@ function find(f,h){
 window.sesResumen=function(f,h,mg,ml){
  const s=find(f,h);if(!s)return'';
  const zz=(s.p||[]).map(p=>`<span class="z" style="background:${RC[p.k]||OTRO}">${e(RN[p.k]||p.k)}${e(pv(p))}</span>`).join('');
- const chips=[s.met&&`<span class="k">${e(s.met)}</span>`,s.gps&&`<span class="gk">Medido con GPS · ${s.gps.n} jug.</span>`,s.vam!==''&&s.vam!=null&&`<span>${e(s.vam)}${typeof s.vam==='number'?'%':''} VAM</span>`,zz,s.tt&&`<span>${e(s.tt)} de trabajo</span>`,s.dur&&`<span>${e(s.dur)} tiempo total</span>`].filter(Boolean).join('');
+ const chips=[s.met&&`<span class="k">${e(s.met)}</span>`,s.gps&&`<span class="gk">Medido con GPS · ${s.gps.n} jug.</span>`,s.vam!==''&&s.vam!=null&&`<span>${e(s.vam)}${typeof s.vam==='number'?'%':''} VFA</span>`,zz,s.tt&&`<span>${e(s.tt)} de trabajo</span>`,s.dur&&`<span>${e(s.dur)} tiempo total</span>`].filter(Boolean).join('');
  const mb=i=>s.p?`<div class="mb">${s.p.map(p=>`<span style="flex:${p.m[i]||0};background:${RC[p.k]||OTRO}"></span>`).join('')}</div>`:'';
  const G=s.gps,gd=i=>G&&G.d&&G.d[i]!=null?G.d[i]:null,plan=s.m.some(x=>x!=null);
  const gl=i=>{const d=gd(i);if(d==null)return'';const hs=G.h&&G.h[i]?` · HSR ${fm(G.h[i])} m`:'';const k=G.k&&G.k[i]?`${G.k[i]} jug.`:'';
@@ -110,7 +110,7 @@ window.sesSemana=function(lunes,mg,ml){
  /* actividades (segmentos de la barra): HIIT u otro método = 1 segmento; fartlek = un segmento por ritmo */
  const acts=[];S.forEach(s=>{const lab=`${w1(s.met)} ${dname(s.f)} ${dm(s.f)}`;
   if(s.p)s.p.forEach(p=>acts.push({s,lab,n:`${RN[p.k]||p.k}${p.lo!=null?' '+p.lo+'–'+p.hi+'%':''}`,c:RC[p.k]||OTRO,m:p.m}));
-  else acts.push({s,lab,n:`${s.met}${typeof s.vam==='number'?' · '+s.vam+'% VAM':''}`,c:isHiit(s)?HIIT:OTRO,m:s.m});});
+  else acts.push({s,lab,n:`${s.met}${typeof s.vam==='number'?' · '+s.vam+'% VFA':''}`,c:isHiit(s)?HIIT:OTRO,m:s.m});});
  const gs=[...new Set(S.flatMap(s=>s.g))].sort((x,y)=>x-y);
  const val=(ac,g)=>{const i=ac.s.g.indexOf(g);return i<0?0:(ac.m[i]||0)};
  const tot=gs.map(g=>acts.reduce((t,ac)=>t+val(ac,g),0));
