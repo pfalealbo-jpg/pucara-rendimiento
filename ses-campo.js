@@ -38,6 +38,16 @@ st.textContent=`.sr{margin-top:10px;padding:12px;border-radius:14px;background:r
 .sr-c .gk{background:#0f7a4a;color:#fff}
 .sw-g2{display:flex;margin-top:3px;font-variant-numeric:tabular-nums}.sw-g2>i{flex:none}.sw-g2 .b{flex:none;height:16px;border-radius:4px;background:#0f7a4a;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
 .sw-g2.t{margin-top:2px;font-size:11px;font-weight:600;color:#0f7a4a;white-space:normal;line-height:1.3}.sw-g2.t span{flex:1;min-width:0}.sw-v span.gv{all:unset;display:block;font-size:11px;font-weight:700;color:#0f7a4a;white-space:nowrap}
+.gc{margin-top:4px}.gc-l{display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;margin:2px 0 8px}.gc-l i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.gc-r{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;margin:3px 0}
+.gc-n{font-size:12px;font-weight:600;text-align:right;line-height:1.2}.gc-n small{display:block;font-weight:500;opacity:.65;font-size:10.5px}.gc-n.st,.gc-r.st .gc-n{color:#a15c00}.gc-n.me,.gc-r.me .gc-n{color:#d91f2a}
+.gc-b{height:12px;border-radius:0 4px 4px 0;margin:2px 0;position:relative}.gc-b span{position:absolute;left:calc(100% + 4px);top:-2px;font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums;z-index:2;background:var(--gc-bg,#eef3fd);padding:0 3px;border-radius:3px}
+.gc-b span b{color:#0f7a4a}.gc-b span b.ov{color:#c8102e}
+.gc-sep{border-top:1px solid rgba(127,127,127,.2);margin:8px 0}
+.gc-pm{display:grid;grid-template-columns:130px repeat(3,1fr);gap:6px 10px;align-items:center}.gc-pm1{display:grid;grid-template-columns:110px 1fr;gap:6px 8px;align-items:center;margin-bottom:8px}
+.gc-hd{font-size:11px;font-weight:700;opacity:.75;text-align:center}.gc-narrow .gc-hd{text-align:left;margin:6px 0 2px}
+.gc-c{position:relative;height:18px}.gc-c .gc-b{height:13px}.gc-ref{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed #c8102e;z-index:1}
+.gc-x{font-style:normal}.gc-narrow{display:none}@media(max-width:760px){.gc-x{display:none}.gc-wide{display:none}.gc-narrow{display:block}.gc-r{grid-template-columns:100px 1fr}}
 .sr-t.st{background:rgba(224,138,0,.08);border-color:rgba(224,138,0,.35)}.sr-t.st span.gp{white-space:normal}
 .sr-t.me{background:linear-gradient(135deg,#8f1119,#d91f2a);border-color:transparent;color:#fff}.sr-t.me small,.sr-t.me i{opacity:.9}
 .sw{padding:14px 16px;border-radius:16px;margin-bottom:14px}
@@ -108,7 +118,26 @@ window.sesResumen=function(f,h,mg,ml){
  const st=x=>{const r=x.l&&lref(x.l),rh=x.l&&hrefL(x.l),rs=x.l&&srefL(x.l);return`<div class="sr-t st"><small>SIN TEST</small><b>${fm(x.d)}</b><i>m</i><span class="gp">${e(x.n)}${x.l?` · ${LC[x.l]}`:''}<span class="gl">${r?`${Math.round(x.d/r*100)}% del partido`:''}</span>${x.h!=null?`<span class="gl gh">HSR ${fm(x.h)} m${rh?` · ${Math.round(x.h/rh*100)}%`:''}</span>`:''}${x.s!=null?`<span class="gl gh">Sprint ${fm(x.s)} m${rs?` · ${Math.round(x.s/rs*100)}%`:''}</span>`:''}</span></div>`};
  const sg=G&&G.sg&&G.sg.length?`<div class="sr-n">GPS sin grupo (no hicieron el test de 1000 m): ${G.sg.map(x=>`${e(x.n)}${x.l?` (${LC[x.l]})`:''} ${fm(x.d)} m${x.l&&lref(x.l)?` (${Math.round(x.d/lref(x.l)*100)}%)`:''}, HSR ${fm(x.h)} m${x.l&&hrefL(x.l)?` (${Math.round(x.h/hrefL(x.l)*100)}%)`:''}`).join(' · ')}.</div>`:'';
  const gn=G?`<div class="sr-n">${plan?'GPS = metros reales (STATSports, incluye pausas) promedio de los jugadores del grupo con GPS y % del plan cumplido; debajo, por puesto: metros y HSR con su % del máximo de partido de ese puesto (entre paréntesis, cuántos jugadores).':'Sin metros planificados: valores reales del GPS (STATSports), promedio de los jugadores del grupo con GPS; por puesto, metros y HSR con su % del máximo de partido de ese puesto.'}</div>`:'';
- const g=(plan||G)?`<div class="sr-h">${plan?'Metros por grupo (plan)':'Metros por grupo (GPS)'}${G&&plan?' · GPS real':''}${ref()?' · % del partido':''}${mg?' · el tuyo en rojo':''}</div><div class="sr-g${G?' gw':''}">${s.g.map(tile).join('')}${G&&G.sg?G.sg.map(st).join(''):''}</div>${gn}${G&&G.sg&&G.sg.length?'<div class="sr-n">Sin test = jugadores con GPS que no hicieron el test de 1000 m (sin grupo).</div>':''}${ref()?`<div class="sr-n">% del partido = metros de la sesión ÷ ${refTxt()}.</div>`:''}`:'';
+ /* gráfico de barras (sesión con GPS): metros plan vs GPS por grupo + sin test; abajo % del máximo de partido del puesto (dist, HSR, sprint) */
+ const gch=()=>{const G=s.gps||{},PC='#5b7fd1',GC='#0f7a4a',SC='#e08a00';
+  const vals=[...s.m.filter(x=>x!=null),...s.g.map((_,i)=>gd(i)).filter(x=>x!=null),...(G.sg||[]).map(x=>x.d)];const mx=Math.max(...vals)*1.12;const W=v=>(v/mx*80).toFixed(2)+'%';
+  const bar=(v,c,t)=>`<div class="gc-b" style="width:${W(v)};background:${c}"><span>${t}</span></div>`;
+  let h=`<div class="gc-l">${plan?`<span><i style="background:${PC}"></i>Plan</span>`:''}${s.gps?`<span><i style="background:${GC}"></i>GPS real</span>`:''}${G.sg&&G.sg.length?`<span><i style="background:${SC}"></i>GPS sin test</span>`:''}</div>`;
+  s.g.forEach((g,i)=>{const pm=s.m[i],d=gd(i);if(pm==null&&d==null)return;const me=g===mg;
+   h+=`<div class="gc-r${me?' me':''}"><div class="gc-n">Grupo ${g}<small>${me?'tu grupo':''}${s.gps?`${me?' · ':''}${G.k&&G.k[i]?G.k[i]+' jug. con GPS':'sin GPS'}`:''}</small></div><div>${pm!=null?bar(pm,PC,fm(pm)+' m'+(byLine()?`<em class="gc-x">${glines(g).map(k=>` · ${LC[k]} ${Math.round(pm/lref(k)*100)}%`).join('')}</em>`:'')):''}${d!=null?bar(d,GC,`<b>${fm(d)} m${pm?` · ${Math.round(d/pm*100)}% del plan`:''}</b>`):''}</div></div>`});
+  if(G.sg&&G.sg.length){h+='<div class="gc-sep"></div>';G.sg.forEach(x=>{h+=`<div class="gc-r st"><div class="gc-n">${e(x.n)}<small>sin test${x.l?' · '+LC[x.l]:''}</small></div><div>${bar(x.d,SC,fm(x.d)+' m')}</div></div>`})}
+  const rows=[];(G.pl||[]).forEach((L,i)=>'FMB'.split('').forEach(k=>{if(L[k])rows.push({lab:`G${s.g[i]} · ${LC[k]}`,sub:`${L[k][1]} jug.`,k,v:[L[k][0],L[k][2],L[k][3]],me:s.g[i]===mg&&(!ml||ml===k)})}));
+  (G.sg||[]).forEach(x=>{if(x.l)rows.push({lab:e(x.n),sub:`sin test · ${LC[x.l]}`,k:x.l,v:[x.d,x.h,x.s],st:1})});
+  const rf=[lref,hrefL,srefL],nm=['Distancia','HSR','Sprint'];
+  const pc=rows.map(r=>r.v.map((v,j)=>v!=null&&rf[j](r.k)?v/rf[j](r.k)*100:null));
+  if(rows.length){const tp=[0,1,2].map(j=>Math.max(100,...pc.map(p=>p[j]||0))*1.75);
+   const cell=(r,ri,j,f=1)=>{const p=pc[ri][j];if(p==null)return'<div class="gc-c"></div>';const T=tp[j]*f;return`<div class="gc-c"><div class="gc-ref" style="left:${(100/T*100).toFixed(2)}%"></div><div class="gc-b" style="width:${(p/T*100).toFixed(2)}%;background:${r.st?SC:GC}"><span>${fm(r.v[j])} m · <b class="${p>=100?'ov':''}">${Math.round(p)}%</b></span></div></div>`};
+   const lab=r=>`<div class="gc-n${r.st?' st':''}${r.me?' me':''}">${r.lab}<small>${r.sub}</small></div>`;
+   h+=`<div class="gc-sep"></div><div class="sr-h">% del máximo de partido de su puesto · línea roja = 100% (1 partido)</div>`;
+   h+=`<div class="gc-pm gc-wide"><div></div>${nm.map(n=>`<div class="gc-hd">${n}</div>`).join('')}${rows.map((r,ri)=>lab(r)+[0,1,2].map(j=>cell(r,ri,j)).join('')).join('')}</div>`;
+   h+=`<div class="gc-narrow">${nm.map((n,j)=>`<div class="gc-hd">${n}</div><div class="gc-pm1">${rows.map((r,ri)=>lab(r)+cell(r,ri,j,1.7)).join('')}</div>`).join('')}</div>`;}
+  return`<div class="gc">${h}</div>`};
+ const g=(plan||G)?`<div class="sr-h">${plan?'Metros por grupo (plan)':'Metros por grupo (GPS)'}${G&&plan?' · GPS real':''}${ref()?' · % del partido':''}${mg?' · el tuyo en rojo':''}</div>${(G||plan)?gch():`<div class="sr-g">${s.g.map(tile).join('')}</div>`}${G?`<div class="sr-n">${plan?'GPS = metros reales (STATSports, incluye pausas), promedio de los jugadores del grupo con GPS.':'Sin metros planificados: valores reales del GPS (STATSports), promedio de los jugadores del grupo con GPS.'}</div>`:''}${G&&G.sg&&G.sg.length?'<div class="sr-n">Sin test = jugadores con GPS que no hicieron el test de 1000 m (sin grupo).</div>':''}${ref()?`<div class="sr-n">% del partido = metros de la sesión ÷ ${refTxt()}.</div>`:''}`:'';
  return`<div class="sr">${chips?`<div class="sr-c">${chips}</div>`:''}${s.est?`<div class="sr-e">${e(s.est)}</div>`:''}${g}</div>`;
 };
 window.sesSemana=function(lunes,mg,ml){
