@@ -340,7 +340,7 @@ const tDesc=t=>(TDESC[t.k||t.name]||'')+(t.u&&t.u!=='nivel'?` (${t.u})`:'');
 function tHead(t,a,k){
  const l=a[k],pr=k>0?a[k-1]:null,dif=pr?l[1]-pr[1]:null,good=dif===null?null:t.hi?dif>0:dif<0;
  const all=Object.values(t.d).map(x=>x[x.length-1][1]),pc=Math.round(all.filter(v=>t.hi?v<=l[1]:v>=l[1]).length/all.length*100);
- return`<div class="th"><div class="meta" style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--ink)">${esc(t.k)} <span class="tdsc">· ${esc(tDesc(t))}</span></b><span>${k<a.length-1?'Toma del ':''}${fd(l[0])}</span></div><div class="v">${l[1]}<small>${esc(t.u)}</small></div>
+ return`<div class="th"><div class="meta" style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--ink)">${esc(t.k)} <span class="tdsc">· ${esc(tDesc(t))}</span></b><span>${k<a.length-1?'Toma del ':''}${fd(l[0])}</span></div>
    <div class="meta">${dif===null?'Primera toma':`<span class="delta ${good?'up':'dn'}">${dif>0?'+':''}${+dif.toFixed(2)}</span> vs ${fd(pr[0])}`} · percentil ${pc}</div>
    <div class="pct"><i style="width:${pc}%"></i></div></div>`;
 }
