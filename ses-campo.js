@@ -51,7 +51,7 @@ st.textContent=`.sr{margin-top:10px;padding:12px;border-radius:14px;background:r
 .gc-x{font-style:normal}.gc-narrow{display:none}@media(max-width:760px){.gc-x{display:none}.gc-wide{display:none}.gc-narrow{display:block}.gc-r{grid-template-columns:100px 1fr}}
 .sr-t.st{background:rgba(224,138,0,.08);border-color:rgba(224,138,0,.35)}.sr-t.st span.gp{white-space:normal}
 .sr-t.me{background:linear-gradient(135deg,#8f1119,#d91f2a);border-color:transparent;color:#fff}.sr-t.me small,.sr-t.me i{opacity:.9}
-.sa{padding:14px 16px;border-radius:16px;margin:14px 0}.sa-w{display:grid;grid-template-columns:84px 1fr 132px;align-items:center;gap:8px;padding:3px 0}.sa-w .sa-b{margin:2px 0}.sa-wl{font-size:12px;font-weight:600;line-height:1.15}.sa-wl small{display:block;font-weight:500;opacity:.65;font-size:10.5px}.sa-w.cur .sa-wl{color:#1f4fbf}.sa-g{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:4px 8px;padding:7px 0;border-top:1px solid rgba(127,127,127,.15)}.sa-g:first-of-type{border-top:0}.sa-g.me .sa-n{color:#c8102e}.sa-n{font-weight:700;font-size:13px;line-height:1.15;grid-row:span 2}.sa-n small{display:block;font-weight:500;font-size:10.5px;opacity:.65}.sa-k{font-size:10.5px;opacity:.6;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}.sa-b{display:flex;gap:2px;height:20px}.sa-b span{height:100%;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}.sa-b span:first-child{border-radius:4px 0 0 4px}.sa-b span:last-child{border-radius:0 4px 4px 0}.sa-b span:only-child{border-radius:4px}.sa-h{height:12px}.sa-v{font-size:12px;line-height:1.2}.sa-v small{display:block;opacity:.65;font-size:10.5px}@media(max-width:560px){.sa-g{grid-template-columns:1fr}.sa-n{grid-row:auto}.sa-w{grid-template-columns:62px 1fr 92px;gap:6px}.sa-v{font-size:11px}}
+.sa{padding:14px 16px;border-radius:16px;margin:14px 0}.sa-w{display:grid;grid-template-columns:84px 1fr 132px;align-items:center;gap:8px;padding:3px 0}.sa-w .sa-b{margin:2px 0}.sa-wl{font-size:12px;font-weight:600;line-height:1.15}.sa-wl small{display:block;font-weight:500;opacity:.65;font-size:10.5px}.sa-w.cur .sa-wl{color:#1f4fbf}.sa-g{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:4px 8px;padding:7px 0;border-top:1px solid rgba(127,127,127,.15)}.sa-g:first-of-type{border-top:0}.sa-g.me .sa-n{color:#c8102e}.sa-n{font-weight:700;font-size:13px;line-height:1.15;grid-row:span 2}.sa-n small{display:block;font-weight:500;font-size:10.5px;opacity:.65}.sa-k{font-size:10.5px;opacity:.6;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}.sa-b{display:flex;gap:2px;height:20px}.sa-b span{height:100%;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}.sa-b span:first-child{border-radius:4px 0 0 4px}.sa-b span:last-child{border-radius:0 4px 4px 0}.sa-b span:only-child{border-radius:4px}.sa-h{height:12px}.sa-v{font-size:12px;line-height:1.2}.sa-gp{margin-top:3px!important;position:relative}.sa-gp span:nth-child(2){position:absolute;left:0;top:0;border-radius:4px}.sa-gt{color:#0f7a4a;font-weight:600;opacity:1!important}.sa-v small{display:block;opacity:.65;font-size:10.5px}@media(max-width:560px){.sa-g{grid-template-columns:1fr}.sa-n{grid-row:auto}.sa-w{grid-template-columns:62px 1fr 92px;gap:6px}.sa-v{font-size:11px}}
 .sw{padding:14px 16px;border-radius:16px;margin-bottom:14px}
 .sw h3{margin:0 0 2px}.sw .sw-s{font-size:13px;opacity:.7;margin:0 0 12px}
 .sw-l{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-bottom:12px}
@@ -200,7 +200,7 @@ window.sesSemana=function(lunes,mg,ml){
 
 /* Acumulado semanal por grupo: metros planificados repartidos por intensidad (% VFA) y metros en HSR (velocidad >= 5,5 m/s = 19,8 km/h, con la VFA de referencia de cada grupo). Las sesiones sin plan con GPS (ACC + COD) suman sus metros y HSR reales. */
 const ZN=[{k:'Baja',d:'< 70% VFA',c:'#f2c6ad',t:'#5a2a12'},{k:'Media',d:'70–100% VFA',c:'#e58a5c'},{k:'Alta',d:'100–120% VFA',c:'#c8432a'},{k:'Muy alta',d:'≥ 120% VFA',c:'#7e1a1a'},{k:'GPS',d:'sin plan, GPS real (ACC + COD)',c:'#e08a00'},{k:'Sin % VFA',d:'ritmo sin % en la planilla',c:'#9aa3ad'}];
-const zof=p=>p<70?0:p<100?1:p<120?2:3,HSR_V=5.5;
+const zof=p=>p<70?0:p<100?1:p<120?2:3,HSR_V=5.5,GPC='#2e9e6a',GPH='#0f5a3a';
 window.sesAcum=function(lunes,mg){
  const ALL=(window.SESIONES||[]).filter(s=>s.m&&(s.m.some(x=>x)||s.gps));
  if(!ALL.length)return'';
@@ -212,30 +212,30 @@ window.sesAcum=function(lunes,mg){
  const gpsH=(s,i)=>{const L=s.gps&&s.gps.pl&&s.gps.pl[i];if(!L)return null;let t=0,n=0;'FMB'.split('').forEach(k=>{if(L[k]&&L[k][2]!=null){t+=L[k][2]*L[k][1];n+=L[k][1]}});return n?t/n:null};
  const calc=wk=>{const a=new Date(wk+'T00:00'),b=new Date(a);b.setDate(a.getDate()+6);
   const S=ALL.filter(s=>{const d=new Date(s.f+'T00:00');return d>=a&&d<=b});
-  const D={};gs.forEach(g=>D[g]={z:[0,0,0,0,0,0],h:0});
+  const D={};gs.forEach(g=>D[g]={z:[0,0,0,0,0,0],h:0,gd:0,gh:0,gn:0});
   S.forEach(s=>{const plan=s.m.some(x=>x);
    s.g.forEach((g,i)=>{const R=D[g],v=vfa(g);if(!R)return;
     if(plan){const ps=s.p?s.p.map(p=>({m:p.m[i]||0,pc:p.lo!=null?(p.lo+p.hi)/2:null})):[{m:s.m[i]||0,pc:typeof s.vam==='number'?s.vam:null}];
      ps.forEach(p=>{if(!p.m)return;const z=p.pc==null?5:zof(p.pc);R.z[z]+=p.m;if(p.pc!=null&&v&&v*p.pc/100>=HSR_V)R.h+=p.m})}
     else if(s.gps){const G=s.gps,all=[];(G.d||[]).forEach((x,j)=>{if(x!=null)all.push([x,gpsH(s,j),G.k[j]||1])});
      const av=k=>{let t=0,n=0;all.forEach(x=>{if(x[k]!=null){t+=x[k]*x[2];n+=x[2]}});return n?t/n:0};
-     const dm_=G.d&&G.d[i]!=null?G.d[i]:av(0),hm=G.d&&G.d[i]!=null&&gpsH(s,i)!=null?gpsH(s,i):av(1);R.z[4]+=Math.round(dm_);R.h+=Math.round(hm)}})});
+     const dm_=G.d&&G.d[i]!=null?G.d[i]:av(0),hm=G.d&&G.d[i]!=null&&gpsH(s,i)!=null?gpsH(s,i):av(1);R.gd+=Math.round(dm_);R.gh+=Math.round(hm);R.gn++}})});
   return D};
  const W=WK.map(wk=>({wk,D:calc(wk)}));
  const tot=(D,g)=>D[g].z.reduce((t,x)=>t+x,0);
- const mx=Math.max(...W.flatMap(x=>gs.map(g=>tot(x.D,g))))*1.04||1,w=x=>x/mx*100;
- const used=ZN.map((_,z)=>W.some(x=>gs.some(g=>x.D[g].z[z])));
+ const mx=Math.max(...W.flatMap(x=>gs.map(g=>Math.max(tot(x.D,g),x.D[g].gd))))*1.04||1,w=x=>x/mx*100;
+ const used=ZN.map((_,z)=>W.some(x=>gs.some(g=>x.D[g].z[z]))),hasG=W.some(x=>gs.some(g=>x.D[g].gd));
  const wl=wk=>{const a=new Date(wk+'T00:00'),b=new Date(a);b.setDate(a.getDate()+6);return`${a.getDate()}/${a.getMonth()+1}–${b.getDate()}/${b.getMonth()+1}`};
  const wn=wk=>WK.indexOf(wk)+1;
  const rows=gs.map(g=>{const v=vfa(g);
   const ws=W.map(({wk,D})=>{const t=tot(D,g),R=D[g],h=Math.round(R.h);
    const segs=t?R.z.map((x,z)=>x?`<span style="width:${w(x)}%;background:${ZN[z].c}${ZN[z].t?';color:'+ZN[z].t:''}" title="${e(ZN[z].k+' ('+ZN[z].d+'): '+fm(x)+' m')}">${w(x)>=10?fm(x):''}</span>`:'').join(''):'<span style="width:100%;background:rgba(127,127,127,.12)"></span>';
    return`<div class="sa-w${wk===lunes?' cur':''}"><div class="sa-wl">Semana ${wn(wk)}<small>${wl(wk)}</small></div>
-    <div><div class="sa-b">${segs}</div><div class="sa-b sa-h">${h?`<span style="width:${w(h)}%;background:#0d2a6b"></span>`:'<span style="width:100%;background:rgba(127,127,127,.12)"></span>'}</div></div>
-    <div class="sa-v"><b>${fm(t)} m</b><small>HSR ${fm(h)} m · ${t?Math.round(h/t*100):0}% del total</small></div></div>`}).join('');
+    <div><div class="sa-b">${segs}</div><div class="sa-b sa-h">${h?`<span style="width:${w(h)}%;background:#0d2a6b"></span>`:'<span style="width:100%;background:rgba(127,127,127,.12)"></span>'}</div>${R.gd?`<div class="sa-b sa-h sa-gp"><span style="width:${w(R.gd)}%;background:${GPC}" title="GPS real (ACC + COD): ${fm(R.gd)} m · HSR ${fm(R.gh)} m"></span>${R.gh?`<span style="width:${w(R.gh)}%;background:${GPH}" title="HSR GPS ${fm(R.gh)} m"></span>`:''}</div>`:''}</div>
+    <div class="sa-v"><b>${fm(t)} m</b><small>HSR ${fm(h)} m · ${t?Math.round(h/t*100):0}% del total</small>${R.gd?`<small class="sa-gt">GPS ${fm(R.gd)} m · HSR ${fm(R.gh)} m</small>`:''}</div></div>`}).join('');
   return`<div class="sa-g${g===mg?' me':''}"><div class="sa-n">Grupo ${g}${v?`<small>VFA ${v.toFixed(2).replace('.',',')} m/s</small>`:''}${g===mg?'<small>tu grupo</small>':''}</div><div>${ws}</div></div>`}).join('');
- const leg=ZN.map((z,i)=>used[i]?`<span><i style="background:${z.c}"></i>${e(z.k)} · ${e(z.d)}</span>`:'').join('')+`<span><i style="background:#0d2a6b"></i>HSR (barra fina, ≥ 19,8 km/h)</span>`;
- const tb=`<div class="sw-tb"><table><thead><tr><th>Grupo</th><th>Semana</th>${ZN.map((z,i)=>used[i]?`<th>${e(z.k)}</th>`:'').join('')}<th>Total</th><th>HSR</th></tr></thead><tbody>${gs.map(g=>W.map(({wk,D},j)=>`<tr${j===0?' class="g1"':''}><td>${j===0?'G'+g:''}</td><td>${wn(wk)} · ${wl(wk)}</td>${D[g].z.map((x,i)=>used[i]?`<td>${fm(x)}</td>`:'').join('')}<td><b>${fm(tot(D,g))}</b></td><td><b>${fm(Math.round(D[g].h))}</b></td></tr>`).join('')).join('')}</tbody></table></div>`;
- return`<div class="card sa"><h3>Acumulado semanal por grupo · metros, HSR e intensidades</h3><p class="sw-s">Cada grupo con todas las semanas, una debajo de la otra (${W.map(x=>'semana '+wn(x.wk)+': '+wl(x.wk)).join(' · ')}). En cada semana, la barra gruesa son los metros de campo planificados, repartidos por intensidad (% de la VFA del grupo), y la barra fina azul, los metros en HSR (19,8 km/h = 5,5 m/s o más según la VFA de cada grupo). <b>% HSR = sobre el volumen total de metros de la semana</b> (no contra el partido)${mg?'. Tu grupo en rojo':''}.</p><div class="sw-l">${leg}</div>${rows}<details><summary>Ver tabla</summary>${tb}</details></div>`;
+ const leg=ZN.map((z,i)=>used[i]?`<span><i style="background:${z.c}"></i>${e(z.k)} · ${e(z.d)}</span>`:'').join('')+`<span><i style="background:#0d2a6b"></i>HSR del plan (barra fina, ≥ 19,8 km/h)</span>`+(hasG?`<span><i style="background:${GPC}"></i>GPS real aparte (ACC + COD)</span><span><i style="background:${GPH}"></i>HSR del GPS</span>`:'');
+ const tb=`<div class="sw-tb"><table><thead><tr><th>Grupo</th><th>Semana</th>${ZN.map((z,i)=>used[i]?`<th>${e(z.k)}</th>`:'').join('')}<th>Total plan</th><th>HSR plan</th>${hasG?'<th>GPS m</th><th>GPS HSR</th>':''}</tr></thead><tbody>${gs.map(g=>W.map(({wk,D},j)=>`<tr${j===0?' class="g1"':''}><td>${j===0?'G'+g:''}</td><td>${wn(wk)} · ${wl(wk)}</td>${D[g].z.map((x,i)=>used[i]?`<td>${fm(x)}</td>`:'').join('')}<td><b>${fm(tot(D,g))}</b></td><td><b>${fm(Math.round(D[g].h))}</b></td>${hasG?`<td>${D[g].gd?fm(D[g].gd):'–'}</td><td>${D[g].gd?fm(D[g].gh):'–'}</td>`:''}</tr>`).join('')).join('')}</tbody></table></div>`;
+ return`<div class="card sa"><h3>Acumulado semanal por grupo · metros, HSR e intensidades</h3><p class="sw-s">Cada grupo con todas las semanas, una debajo de la otra (${W.map(x=>'semana '+wn(x.wk)+': '+wl(x.wk)).join(' · ')}). En cada semana, la barra gruesa son los metros de campo planificados, repartidos por intensidad (% de la VFA del grupo), y la barra fina azul, los metros en HSR (19,8 km/h = 5,5 m/s o más según la VFA de cada grupo). <b>% HSR = sobre el volumen total de metros de la semana</b> (no contra el partido)${hasG?'. Los datos de GPS van aparte, en verde debajo de cada semana, porque no todos los jugadores usan GPS: no se suman al total del plan':''}${mg?'. Tu grupo en rojo':''}.</p><div class="sw-l">${leg}</div>${rows}<details><summary>Ver tabla</summary>${tb}</details></div>`;
 };
 })();
