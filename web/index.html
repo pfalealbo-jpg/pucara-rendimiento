@@ -177,6 +177,18 @@ details.ec p{margin:4px 0;font-size:14.5px;color:var(--mute)}
 .ex:has(.lc){grid-template-columns:56px minmax(0,1fr) auto;gap:12px}.ex .blk.bx{width:26px;height:26px;border-radius:8px;font-size:13px}.bh{text-transform:uppercase;font-size:17px;letter-spacing:.05em;font-weight:800}
 .vl{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#fdecee;color:#c0161f;font-size:12px;font-weight:700;text-decoration:none;vertical-align:middle;white-space:nowrap}
 .vl:hover{background:#d91f2a;color:#fff}
+/* ficha a lo ancho */
+.prof{grid-template-columns:minmax(0,1fr)}
+.prof .id{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:22px}
+.prof .id .facts{grid-template-columns:repeat(4,minmax(110px,1fr))}
+.prof .tests{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.prof .tcard{overflow:hidden;border:1px solid var(--line);padding:18px 22px 16px;min-width:0}
+.prof .th .meta{align-items:flex-start}
+.prof .th .meta>span{flex:none;max-width:45%}
+.prof .spk{height:150px;margin:34px 18px 4px}
+.prof .spk.many{height:164px}
+.prof .spk .sreft{top:-26px!important;right:auto;left:-18px;transform:none;background:none;padding:0}
+@media(max-width:900px){.prof .id{grid-template-columns:minmax(0,1fr)}.prof .id .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.prof .tests{grid-template-columns:minmax(0,1fr)}}
 </style>
 <link rel="icon" href="../icon-192.png">
 <link rel="stylesheet" href="../gps.css">
