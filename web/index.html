@@ -241,6 +241,7 @@ details.ec p{margin:4px 0;font-size:14.5px;color:var(--mute)}
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
+const cH=c=>c.m?c.h:(c.h==='Individual'?'Por su cuenta':'En el club · '+c.h+' hs');
 const DAYS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const today=new Date();today.setHours(0,0,0,0);
 const SEMS=(window.SEMANAS||[window.SEMANA||{lunes:'2026-12-14'}]).slice().sort((a,b)=>a.lunes<b.lunes?-1:1);let SEM=SEMS[SEMS.length-1],mon=new Date(SEM.lunes+'T00:00');/* Semana actual = la última de semana.js; el selector de semana muestra las anteriores (planilla ORGANIZACIÓN SEMANAL) */
@@ -277,11 +278,11 @@ function week(){
  $('hsub').textContent=`M19 2027 · del ${f(dayN(0))} al ${f(dayN(6))}`;
  $('wk').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=dayN(i),g=GYM[i],cs=CAMPO.filter(x=>x.d===i);
   return`<div class="${+d===+today?'today':''}"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b>
-  ${g?`<span class="pill ${g.club?'p-campo':'p-gym'}${g.p?' tc tc-'+esc(g.p.tipo):''}">Gimnasio · ${esc(g.t)}${g.p?' · '+esc(g.p.tipo):''}${g.club?' '+GYMH:''}</span>`:''}${cs.map(c=>`<span class="pill ${c.m?'p-partido':'p-campo'}">Campo · ${esc(c.t)} ${esc(c.h)}</span>`).join('')}${!g&&!cs.length?'<span class="pill p-off">Descanso</span>':''}</div>`}).join('');
+  ${g?`<span class="pill ${g.club?'p-campo':'p-gym'}${g.p?' tc tc-'+esc(g.p.tipo):''}">Gimnasio · ${esc(g.t)}${g.p?' · '+esc(g.p.tipo):''}${g.club?' '+GYMH:''}</span>`:''}${cs.map(c=>`<span class="pill ${c.m?'p-partido':'p-campo'}">Campo · ${esc(c.t)} · ${esc(cH(c))}</span>`).join('')}${!g&&!cs.length?'<span class="pill p-off">Descanso</span>':''}</div>`}).join('');
 }
 function agenda(){
  const it=[];
- for(let i=0;i<7;i++){if(GYM[i])it.push({i,k:'Gimnasio',t:GYM[i].t,o:GYM[i].ex.length?GYM[i].ex.length+' ejercicios':'Ejercicios a definir',h:GYM[i].club?'En el club · '+GYMH:'Por su cuenta'});CAMPO.filter(x=>x.d===i).forEach(c=>it.push({i,k:c.m?'Partido':'Campo',t:c.t,o:c.o,h:c.h+(c.l?' · '+c.l:''),m:c.m}))}
+ for(let i=0;i<7;i++){if(GYM[i])it.push({i,k:'Gimnasio',t:GYM[i].t,o:GYM[i].ex.length?GYM[i].ex.length+' ejercicios':'Ejercicios a definir',h:GYM[i].club?'En el club · '+GYMH:'Por su cuenta'});CAMPO.filter(x=>x.d===i).forEach(c=>it.push({i,k:c.m?'Partido':'Campo',t:c.t,o:c.o,h:cH(c)+(c.l?' · '+c.l:''),m:c.m}))}
  $('agenda').innerHTML=it.map(x=>{const d=dayN(x.i);return`<div class="ses${x.m?' match':''}"><div class="dt"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div><div><div class="meta">${x.k} · ${esc(x.h)}</div><h3>${esc(x.t)}</h3><div>${esc(x.o)}</div></div></div>`}).join('');
 }
 const vl=(u,n)=>{if(!u)return'';if(/^videos\//.test(u)&&/\/web\//.test(location.pathname))u='../'+u;if(/\.mp4$/i.test(u))return`<a class="vl vt" href="${esc(u)}" target="_blank" rel="noopener" data-t="${esc(n||'')}" aria-label="Ver video de ${esc(n||'')}"><img src="${esc(u.replace(/\.mp4$/i,'.jpg'))}" alt="" loading="lazy"><i>▶</i></a>`;return` <a class="vl" href="${esc(u)}" target="_blank" rel="noopener">▶ Video</a>`};
@@ -292,7 +293,7 @@ function gym(){
 function campo(){
  if($('campo-sem'))$('campo-sem').innerHTML=window.sesSemana?sesSemana(isoD(mon)):'';
  $('campo').innerHTML=CAMPO.map(c=>{const d=dayN(c.d),tot=c.parts.reduce((a,p)=>a+p[1],0);
-  return`<div class="ses${c.m?' match':''}"><div class="dt"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div><div><div class="meta">${esc(c.h)}${c.l?' · '+esc(c.l):''}${tot?' · '+tot+' min':''}</div><h3>${esc(c.t)}</h3><div>${esc(c.o)}</div>${window.sesResumen?sesResumen(isoD(d),c.h):''}
+  return`<div class="ses${c.m?' match':''}"><div class="dt"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div><div><div class="meta">${c.m?'':'Campo · '}${esc(cH(c))}${c.l?' · '+esc(c.l):''}${tot?' · '+tot+' min':''}</div><h3>${esc(c.t)}</h3><div>${esc(c.o)}</div>${window.sesResumen?sesResumen(isoD(d),c.h):''}
   <div class="tl">${c.parts.map((p,j)=>`<i style="width:${p[1]/tot*100}%;background:${c.m?'var(--red)':PCOL[j%4]}"></i>`).join('')}</div>
   <div class="meta" style="margin-top:8px">${c.parts.map(p=>`${esc(p[0])} ${p[1]}'`).join(' · ')}</div></div></div>`}).join('');
 }
