@@ -124,6 +124,7 @@ td small.pc{display:block;font-size:10.5px;font-weight:600;color:var(--mute);mar
 .tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .tcard{background:var(--card2);border-radius:18px;padding:14px 16px}
 .tdsc{font-weight:500;color:var(--mute);font-size:.92em}
+.mx{display:grid;gap:2px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.mx>div{display:grid;grid-template-columns:minmax(0,1fr) auto 70px;gap:8px;align-items:baseline;font-size:13.5px;padding:3px 0}.mx span{color:var(--mute)}.mx b{font-variant-numeric:tabular-nums;white-space:nowrap}.mx b small{font-weight:500;color:var(--mute);font-size:11.5px}.mx em{font-style:normal;font-size:12px;font-weight:700;text-align:right;white-space:nowrap}.mx em.up{color:#1f7a50}.mx em.dn{color:#c41824}.mx em.mvd{font-weight:500;color:var(--mute)}.mal{margin-top:10px;padding:8px 11px;border-radius:12px;background:rgba(217,31,42,.1);border:1px solid rgba(217,31,42,.35);color:#b3151f;font-size:13px}.mvh b{display:block;font-size:20px}.mvh small{color:var(--mute);font-size:13px}
 .tcard .v{font-family:Outfit;font-size:32px;font-weight:800;line-height:1.1}
 .tcard .v small{font-size:15px;color:var(--mute);font-weight:600;margin-left:4px}
 .spk{position:relative;height:118px;margin-top:10px}
@@ -337,10 +338,28 @@ function spark(t,a,p){
  const Y=v=>6+(t.hi?(mx-v):(v-mn))/r*88;
  const pts=a.map((x,i)=>[(lg?10:6)+i*(lg?80:88)/(n-1),Y(x[1])]),gid='sg'+String(t.k).replace(/[^a-z0-9]/gi,''),yq=q?Y(q.v):null;
  const ln=pts.map(p=>p.join(',')).join(' ');
- const m=n>6;return`<div class="spk${m?' many':''}"><div class="pl"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b6fd8" stop-opacity=".3"/><stop offset="1" stop-color="#3b6fd8" stop-opacity="0"/></linearGradient><linearGradient id="${gid}l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d2a6b"/><stop offset="1" stop-color="#3b6fd8"/></linearGradient></defs>${q?`<line class="sref" x1="0" x2="100" y1="${yq}" y2="${yq}" vector-effect="non-scaling-stroke"/>`:''}<polygon class="sar" points="${ln} ${pts[n-1][0]},106 ${pts[0][0]},106" fill="url(#${gid})"/><polyline class="sln" points="${ln}" fill="none" stroke="url(#${gid}l)" stroke-width="2.8" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>${q?`<em class="sreft" style="top:${yq}%">prom. ${esc(SPOS(q.pos))} ${q.v}</em>`:''}${pts.map((p,i)=>`<i class="${i===n-1?'last':''}" data-i="${i}" role="button" tabindex="0" aria-label="Ver ${fd(a[i][0])}: ${a[i][1]}" style="left:${p[0]}%;top:${p[1]}%"></i><b class="${m&&i%2&&p[1]<80?'dn':''}" style="left:${p[0]}%;top:${p[1]}%">${a[i][1]}</b>`).join('')}</div>${pts.map((p,i)=>`<span class="${m&&i%2?'alt':''}" style="left:${p[0]}%">${lg?fd(a[i][0]):fd(a[i][0]).slice(0,5)}</span>`).join('')}</div>`;
+ const m=n>6;return`<div class="spk${m?' many':''}"><div class="pl"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b6fd8" stop-opacity=".3"/><stop offset="1" stop-color="#3b6fd8" stop-opacity="0"/></linearGradient><linearGradient id="${gid}l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d2a6b"/><stop offset="1" stop-color="#3b6fd8"/></linearGradient></defs>${q?`<line class="sref" x1="0" x2="100" y1="${yq}" y2="${yq}" vector-effect="non-scaling-stroke"/>`:''}<polygon class="sar" points="${ln} ${pts[n-1][0]},106 ${pts[0][0]},106" fill="url(#${gid})"/><polyline class="sln" points="${ln}" fill="none" stroke="url(#${gid}l)" stroke-width="2.8" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>${q?`<em class="sreft" style="top:${yq}%">prom. ${esc(SPOS(q.pos))} ${q.v}</em>`:''}${pts.map((p,i)=>`<i class="${i===n-1?'last':''}" data-i="${i}" role="button" tabindex="0" aria-label="Ver ${fd(a[i][0])}: ${a[i][1]}" style="left:${p[0]}%;top:${p[1]}%"></i><b class="${m&&i%2&&p[1]<80?'dn':''}" style="left:${p[0]}%;top:${p[1]}%">${TMS[t.k]?mmss(a[i][1]):a[i][1]}</b>`).join('')}</div>${pts.map((p,i)=>`<span class="${m&&i%2?'alt':''}" style="left:${p[0]}%">${lg?fd(a[i][0]):fd(a[i][0]).slice(0,5)}</span>`).join('')}</div>`;
 }
-const TDESC={'CMJ':'Altura de salto','IMTP':'Fuerza isométrica máxima','10 m':'Sprint 10 m · tiempo','30 m':'Sprint 30 m · tiempo','Yo-Yo':'Resistencia intermitente · nivel','Salto horizontal':'Distancia de salto','1000 m':'Carrera 1000 m · tiempo'};
-const tDesc=t=>(TDESC[t.k||t.name]||'')+(t.u&&t.u!=='nivel'?` (${t.u})`:'');
+/* Métricas extra de cada test (DB.m, pestañas de PRUEBAS) y mejor 1RM estimada por ejercicio (DB.vbt) */
+const MCARD={'CMJ':['irp','rsim','asa'],'IMTP':['fpr','rfd','asi'],'30 m':['vmx','p510'],'Yo-Yo':['vfy'],'1000 m':['vf1']};
+const TMS={'1000 m':1,'Bronco':1};
+const mmss=v=>{v=Math.round(v);return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
+const mfmt=v=>String(v).replace('.',',');
+const mfd=x=>x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(2,4);
+function mExtra(name,pid){
+ const M=(window.DB&&DB.m)||{};let al='',rw='';
+ (MCARD[name]||[]).forEach(k=>{const m=M[k],a=m&&m.d[pid];if(!a||!a.length)return;const v=a[a.length-1][1],pv=a.length>1?a[a.length-2][1]:null;
+  if(m.al!=null){if(Math.abs(v)>m.al)al+=`<div class="mal">⚠ <b>${m.l}: ${mfmt(v)}%</b> · supera el ${m.al}% (toma del ${mfd(a[a.length-1][0])})</div>`;return}
+  const d=pv==null?null:v-pv,g=d==null?null:(m.hi?d>0:d<0);
+  rw+=`<div><span>${m.l}</span><b>${mfmt(v)} <small>${m.u}</small></b>${d==null||Math.abs(d)<0.005?'<em></em>':`<em class="${g?'up':'dn'}">${g?'▲':'▼'} ${d>0?'+':''}${mfmt(+d.toFixed(2))}</em>`}</div>`});
+ return (rw?`<div class="mx">${rw}</div>`:'')+al;
+}
+function vbtCard(pid,cls){
+ const L=((window.DB&&DB.vbt)||{})[pid];if(!L||!L.length)return'';
+ return`<div class="${cls}"><div class="mvh"><b>VBT</b><small>Mejor 1RM estimada por ejercicio</small></div><div class="mx">${L.map(x=>`<div><span>${x[0]}</span><b>${mfmt(x[1])} <small>kg</small></b><em class="mvd">${mfd(x[2])}</em></div>`).join('')}</div></div>`;
+}
+const TDESC={'Bronco':'Bronco test · tiempo','CMJ':'Altura de salto','IMTP':'Fuerza isométrica máxima','10 m':'Sprint 10 m · tiempo','30 m':'Sprint 30 m · tiempo','Yo-Yo':'Resistencia intermitente · nivel','Salto horizontal':'Distancia de salto','1000 m':'Carrera 1000 m · tiempo'};
+const tDesc=t=>(TDESC[t.k||t.name]||'')+(t.u&&t.u!=='nivel'?` (${TMS[t.k||t.name]?'mm:ss':t.u})`:'');
 const SPOS=p=>({'Ala (Lado Abierto)':'ala','Ala (Lado Ciego)':'ala','Pilar Izquierdo':'pilar izq.','Pilar Derecho':'pilar der.','Wing (Izquierdo)':'wing izq.','Wing (Derecho)':'wing der.','Segunda Línea':'2ª línea','Primer Centro':'1er centro','Segundo Centro':'2º centro','Medio Scrum':'medio scrum'}[p]||String(p||'').toLowerCase());
 const posAvg=(t,p)=>{const m=p&&p.pos?DBP.filter(x=>x.id!==p.id&&x.pos===p.pos&&t.d[x.id]&&t.d[x.id].length):[];if(!m.length)return null;const v=m.map(x=>t.d[x.id][t.d[x.id].length-1][1]);return{v:+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2),n:v.length,pos:p.pos}};
 function tHead(t,a,k,p){
@@ -357,9 +376,9 @@ function prof(id){
  <div class="prof"><div class="card id"><div class="av">${esc(ini(p.n))}</div><div><h2 style="font-size:30px">${esc(p.n)}</h2><p class="meta" style="margin:6px 0 0">${esc(p.pos||'Sin puesto')}${p.pos2?' · alternativo '+esc(p.pos2):''}</p></div>
   <div class="facts"><div><b>${p.peso??'·'}</b><span>kg</span></div><div><b>${p.alt??'·'}</b><span>cm</span></div><div><b>${T.length}</b><span>tests con datos</span></div><div><b>${T.reduce((a,t)=>a+hist(t,p.id).length,0)}</b><span>tomas en total</span></div></div></div>
  <div class="card"><h3>Evaluaciones</h3><p class="sub">Último valor, cambio contra la toma anterior y posición en el plantel (percentil: 100 es el mejor).</p>
-  ${T.length?`<div class="tests">${T.map(t=>{const a=hist(t,p.id);return`<div class="tcard" data-k="${esc(t.k)}">${tHead(t,a,a.length-1,p)}${spark(t,a,p)}</div>`}).join('')}</div>`:'<p>Todavía no tiene evaluaciones en la planilla, o su nombre figura distinto en las pestañas de tests.</p>'}
+  ${T.length?`<div class="tests">${T.map(t=>{const a=hist(t,p.id);return`<div class="tcard" data-k="${esc(t.k)}">${tHead(t,a,a.length-1,p)}${spark(t,a,p)}${mExtra(t.k,p.id)}</div>`}).join('')}${vbtCard(p.id,'tcard')}</div>`:'<p>Todavía no tiene evaluaciones en la planilla, o su nombre figura distinto en las pestañas de tests.</p>'}
  </div></div>`;
- $('pprof').querySelectorAll('.tcard').forEach(c=>{const t=TESTS.find(x=>x.k===c.dataset.k),a=hist(t,p.id);
+ $('pprof').querySelectorAll('.tcard[data-k]').forEach(c=>{const t=TESTS.find(x=>x.k===c.dataset.k),a=hist(t,p.id);
   c.querySelectorAll('.spk i[data-i]').forEach(d=>{const go=()=>{c.querySelector('.th').outerHTML=tHead(t,a,+d.dataset.i,p);c.querySelectorAll('.spk i').forEach(x=>x.classList.toggle('last',x===d))};d.onclick=go;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})});
 }
 
