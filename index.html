@@ -179,6 +179,7 @@ details.ec h4{margin:10px 0 4px;font-size:16px}details.ec ol{margin:0;padding-le
 .days button[aria-pressed="true"] b{font-size:18px;text-decoration:underline;text-underline-offset:3px}
 .days button[aria-pressed="true"] span{font-size:15px;font-weight:700}.days button[aria-pressed="true"] small{font-size:13px;color:#000}
 .days button:disabled{opacity:.5;cursor:default}
+.wks{display:block;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;min-height:48px;margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -222,6 +223,11 @@ const SHEET={
  ]
 };
 const PL=(window.PLAN||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+/* Semanas: la actual y las anteriores (selector en Gimnasio y Campo) */
+const wkOf=s=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
+const SEMS=(window.SEMANAS||[window.SEMANA].filter(Boolean)).slice().sort((a,b)=>a.lunes<b.lunes?-1:1);
+const wkLbl=(l,cur)=>{const a=new Date(l+'T00:00'),b=new Date(a);b.setDate(a.getDate()+6);return`Semana del ${fmtD(a)} al ${fmtD(b)}${l===cur?' (actual)':''}`};
+let CW=null;
 let SES=null;
 function setSes(dt){SES=PL.find(x=>x.date===dt)||PL.find(x=>x.date>=iso(today))||PL[PL.length-1]||null;
 SHEET.Plan_Gimnasio=!SES?[]:SES.ex.map(e=>({v:e.v||'',nc:e.nc||0,bloque:e.k,ej:e.n,series:e.s,reps:e.r,carga:e.rir,desc:'',nota:[e.pat&&'Cluster por serie: '+e.pat,e.note?(/^CLUSTER/i.test(e.note)?e.note:'+ '+e.note):''].filter(Boolean).join(' · ')}))}
@@ -231,7 +237,7 @@ const KEY='pucara-proto-v1';
 let S={user:null,tab:'gym',well:null,start:null,done:[],log:[],wlog:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 S.reg=S.reg||{};
-if(S.sesSel)setSes(S.sesSel);
+if(S.sesSel&&SES&&wkOf(S.sesSel)===wkOf(SES.date))setSes(S.sesSel);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let draft={sueno:0,cal:0,fat:0,dol:0,est:0,animo:0,dolZ:[],com:''};
 let rpe=0;
@@ -349,8 +355,10 @@ function viewGym(){
  const tc=SES?' tc tc-'+esc(SES.tipo):'';
  const actH=ec?`<div class="bh k0">Activación</div>${ACTL().map(a=>`<div class="ex${regOk(a.key)?' done':''}"><div class="lc"><b class="blk k0">${esc(a.bloque)}</b>${a.v?`<a class="vid" href="${esc(a.v)}" target="_blank" rel="noopener" aria-label="Ver video de ${esc(a.ej)}">${vth(a.v)}</a>`:''}</div><div><button class="open" data-ex="${a.key}" aria-label="Cargar series de ${esc(a.ej)}"><div class="n">${esc(a.ej)}</div><div class="d">${esc([a.series?a.series+'×'+a.reps:a.reps&&'Reps '+a.reps].filter(Boolean).join(''))}</div>${regSum(a.key)}</button></div><input type="checkbox" class="chk" data-i="${a.key}" aria-label="${regOk(a.key)?'Completo':'Cargar series de'} ${esc(a.ej)}" ${regOk(a.key)?'checked':''}></div>`).join('')}`:'';
  const busy=S.start||S.stage==='well'||S.stage==='rpe';
- const daysH=PL.length>1?`<div class="days" role="group" aria-label="Elegir día de entrenamiento">${PL.map(x=>{const d=new Date(x.date+'T00:00');return`<button class="tc tc-${esc(x.tipo)}" data-ses="${x.date}" aria-pressed="${SES&&SES.date===x.date}"${busy?' disabled':''}><b>${['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d.getDay()]}</b><span>${fmtD(d)}</span><small>${esc(x.tipo)}</small></button>`}).join('')}</div>${busy?'<p class="note" style="margin:-4px 0 12px">Terminá la sesión en curso para cambiar de día.</p>':''}`:'';
- const inner=`${nameH}${daysH}${top}${ecH}<div class="card${tc}">${SES?`<span class="tbadge">${esc(SES.tipo)}</span>`:''}<div class="row" style="margin-bottom:6px"><h2 style="font-size:26px">Planificación del día</h2><span class="tag">${ALL().filter(x=>regOk(x.key)).length}/${ALL().length} cargados</span></div>
+ const PW=SES?PL.filter(x=>wkOf(x.date)===wkOf(SES.date)):PL,GW=[...new Set(PL.map(x=>wkOf(x.date)))].reverse();
+ const wselH=GW.length>1?`<select class="wks" id="gwk" aria-label="Elegir semana"${busy?' disabled':''}>${GW.map(w=>`<option value="${w}"${SES&&wkOf(SES.date)===w?' selected':''}>${wkLbl(w,GW[0])}</option>`).join('')}</select>`:'';
+ const daysH=PW.length>1?`<div class="days" role="group" aria-label="Elegir día de entrenamiento">${PW.map(x=>{const d=new Date(x.date+'T00:00');return`<button class="tc tc-${esc(x.tipo)}" data-ses="${x.date}" aria-pressed="${SES&&SES.date===x.date}"${busy?' disabled':''}><b>${['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d.getDay()]}</b><span>${fmtD(d)}</span><small>${esc(x.tipo)}</small></button>`}).join('')}</div>${busy?'<p class="note" style="margin:-4px 0 12px">Terminá la sesión en curso para cambiar de día.</p>':''}`:'';
+ const inner=`${nameH}${wselH}${daysH}${top}${ecH}<div class="card${tc}">${SES?`<span class="tbadge">${esc(SES.tipo)}</span>`:''}<div class="row" style="margin-bottom:6px"><h2 style="font-size:26px">Planificación del día</h2><span class="tag">${ALL().filter(x=>regOk(x.key)).length}/${ALL().length} cargados</span></div>
   <div class="hint">👆 Tocá cada ejercicio y cargá <b>reps, peso y RIR de cada serie</b>. El tilde se marca solo cuando están todas las series completas. Si es peso corporal o por tiempo, poné 0 en peso.</div>
   <div class="hint">🔁 Los ejercicios de cada bloque se hacen <b>en orden, uno seguido del otro</b>. Al terminar el último ejercicio del bloque, descansás <b>1'30" a 2'</b> y volvés a empezar.</div>
   ${actH}${plan.map((p,i)=>`${i===0||plan[i-1].bloque[0]!==p.bloque[0]?`<div class="bh k${esc(p.bloque[0])}">Bloque ${esc(p.bloque[0])}</div>`:''}<div class="ex${regOk(i)?' done':''}"><div class="lc"><b class="blk k${esc(p.bloque[0])}">${esc(p.bloque)}</b>${p.v?`<a class="vid" href="${esc(p.v)}" target="_blank" rel="noopener" aria-label="Ver video de ${esc(p.ej)}">${vth(p.v)}</a>`:''}</div><div><button class="open" data-ex="${i}" aria-label="Cargar series de ${esc(p.ej)}"><div class="n">${esc(p.ej)}</div><div class="d">${esc([p.series?p.series+'×'+p.reps:'',p.carga,p.desc&&'Pausa '+p.desc,p.nota].filter(Boolean).join(' · '))}</div>${regSum(i)}</button></div>
@@ -359,6 +367,7 @@ function viewGym(){
  shell(inner,hello);
  const $=id=>document.getElementById(id);
  root.querySelectorAll('[data-ses]').forEach(b=>b.onclick=()=>{S.sesSel=b.dataset.ses;setSes(S.sesSel);save();render()});
+ if($('gwk'))$('gwk').onchange=e=>{const f=PL.find(x=>wkOf(x.date)===e.target.value);if(f){S.sesSel=f.date;setSes(f.date);save();render()}};
  if($('lname'))$('lname').oninput=e=>{S.libreName=e.target.value.trim();save()};
  if($('go'))$('go').onclick=()=>{if(libre&&!S.libreName){toast('Escribí tu apellido y nombre');$('lname').focus();return}S.stage='well';draft={sueno:0,cal:0,fat:0,dol:0,est:0,animo:0,dolZ:[],com:''};render()};
  root.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{draft[b.dataset.q]=+b.dataset.v;draft.com=$('wcom').value;render()});
@@ -458,17 +467,18 @@ function resCard(){
 }
 /* ===== Campo (misma semana que la web: semana.js) ===== */
 function viewCampo(){
- const W=window.SEMANA||{lunes:iso(today),gymHora:'',gymClub:[],campo:[]};
+ const W=SEMS.find(x=>x.lunes===CW)||SEMS[SEMS.length-1]||{lunes:iso(today),gymHora:'',gymClub:[],campo:[]};
  const mon=new Date(W.lunes+'T00:00'),dN=n=>{const d=new Date(mon);d.setDate(mon.getDate()+n);return d};
  const hello=`<p>Semana del ${fmtD(dN(0))} al ${fmtD(dN(6))}</p><h1>Planificación de campo</h1>`;
  const myJ=window.RES&&RES.jug.find(x=>String(x.id)===String(S.user)),myG=myJ&&myJ.g,myL=myJ&&window.sesLinea?sesLinea(myJ.id):null;
- const inner=resCard()+(window.sesSemana?sesSemana(W.lunes,myG,myL):'')+`<div class="card">${[0,1,2,3,4,5,6].map(i=>{const d=dN(i),cs=W.campo.filter(c=>c.d===i),g=PL.find(x=>x.date===iso(d)),club=W.gymClub.includes(i);
+ const inner=(SEMS.length>1?`<select class="wks" id="cwk" aria-label="Elegir semana">${SEMS.slice().reverse().map(x=>`<option value="${x.lunes}"${x.lunes===W.lunes?' selected':''}>${wkLbl(x.lunes,SEMS[SEMS.length-1].lunes)}</option>`).join('')}</select>`:'')+resCard()+(window.sesSemana?sesSemana(W.lunes,myG,myL):'')+`<div class="card">${[0,1,2,3,4,5,6].map(i=>{const d=dN(i),cs=W.campo.filter(c=>c.d===i),g=PL.find(x=>x.date===iso(d)),club=W.gymClub.includes(i);
   return`<div class="day${+d===+today?' today':''}"><div class="dt"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div><div>
   ${cs.map(c=>`<div style="margin-bottom:8px"><div class="row"><h3>${esc(c.t)}</h3><span class="mute">${esc(c.h)}${c.l?' · '+esc(c.l):''}</span></div><div class="mute">${esc(c.o)}</div>${window.sesResumen?sesResumen(iso(d),c.h,myG,myL):''}</div>`).join('')}
   ${g?`<div class="mute">Gimnasio · Fuerza ${esc(g.dia)} · ${esc(g.tipo)}${club?' · en el club '+esc(W.gymHora):' · individual, por su cuenta'}</div>`:''}
   ${!cs.length&&!g?'<div class="mute">Descanso</div>':''}</div></div>`}).join('')}</div>
   <p class="sheet">Planilla ORGANIZACIÓN SEMANAL, la misma que usa la web</p>`;
  shell(inner,hello);
+ const cw=document.getElementById('cwk');if(cw)cw.onchange=e=>{CW=e.target.value;render()};
 }
 
 /* ===== Evaluaciones ===== */

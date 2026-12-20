@@ -190,15 +190,15 @@ details.ec p{margin:4px 0;font-size:14.5px;color:var(--mute)}
 
 <main class="wrap">
  <section id="s-semana">
-  <div class="head"><div><h2>Lo que viene</h2><p>Gimnasio, campo y partido en orden. Cada jugador registra su gimnasio desde la app.</p></div></div>
+  <div class="head"><div><h2>Lo que viene</h2><p>Gimnasio, campo y partido en orden. Cada jugador registra su gimnasio desde la app.</p></div><div class="rctl" style="margin:0;min-width:260px"><select class="wksel" aria-label="Elegir semana"></select></div></div>
   <div class="card" id="agenda"></div>
  </section>
  <section id="s-gimnasio">
-  <div class="head"><div><h2>Planificación de gimnasio</h2><p>Mesociclo 1 (diciembre 2026 / enero 2027), microciclo 1. Pausa 1'30" a 2' en fuerza. A la izquierda, bloque y orden; debajo de cada ejercicio, repeticiones por serie y RIR (repeticiones en reserva). Los cluster sets se hacen en microseries con 30" de pausa. Los ejercicios de cada bloque se hacen en orden, uno seguido del otro; al terminar el último ejercicio del bloque se descansa 1'30" a 2'.</p></div></div>
+  <div class="head"><div><h2>Planificación de gimnasio</h2><p>Mesociclo 1 (diciembre 2026 / enero 2027), <span id="gmicro">microciclo 1</span>. Pausa 1'30" a 2' en fuerza. A la izquierda, bloque y orden; debajo de cada ejercicio, repeticiones por serie y RIR (repeticiones en reserva). Los cluster sets se hacen en microseries con 30" de pausa. Los ejercicios de cada bloque se hacen en orden, uno seguido del otro; al terminar el último ejercicio del bloque se descansa 1'30" a 2'.</p></div><div class="rctl" style="margin:0;min-width:260px"><select class="wksel" aria-label="Elegir semana"></select></div></div>
   <div class="grid" id="gym"></div>
  </section>
  <section id="s-campo">
-  <div class="head"><div><h2>Planificación de campo</h2><p>Cada barra muestra cómo se reparten los minutos de la sesión.</p></div></div>
+  <div class="head"><div><h2>Planificación de campo</h2><p>Cada barra muestra cómo se reparten los minutos de la sesión.</p></div><div class="rctl" style="margin:0;min-width:260px"><select class="wksel" aria-label="Elegir semana"></select></div></div>
   <div id="campo-sem"></div>
   <div class="card" id="campo"></div>
  </section>
@@ -243,7 +243,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 const DAYS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const today=new Date();today.setHours(0,0,0,0);
-const SEM=window.SEMANA||{};const mon=SEM.lunes?new Date(SEM.lunes+'T00:00'):new Date(2026,11,14);/* Semana 14 al 20 de diciembre 2026, según la planilla ORGANIZACIÓN SEMANAL */
+const SEMS=(window.SEMANAS||[window.SEMANA||{lunes:'2026-12-14'}]).slice().sort((a,b)=>a.lunes<b.lunes?-1:1);let SEM=SEMS[SEMS.length-1],mon=new Date(SEM.lunes+'T00:00');/* Semana actual = la última de semana.js; el selector de semana muestra las anteriores (planilla ORGANIZACIÓN SEMANAL) */
 const dayN=n=>{const d=new Date(mon);d.setDate(mon.getDate()+n);return d};
 const f=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
 const fd=x=>x?x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(2,4):'';
@@ -260,16 +260,14 @@ const nTests=id=>TESTS.filter(t=>hist(t,id).length).length;
 /* Ejemplos: planificación, wellness, carga */
 /* Gimnasio: planilla PLANIFICACIÓN DE FUERZA M19 2027 (plan.js). Días y lugar: ORGANIZACIÓN SEMANAL */
 const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const PL=window.PLAN||[],CLUB=Object.fromEntries((SEM.gymClub||[1,4]).map(i=>[i,1])),GYM={};
-(()=>{const g=PL.map(x=>Math.round((new Date(x.date+'T00:00')-mon)/864e5)).filter(i=>i>=0&&i<7);return g.length?g:[0,1,2,4]})().forEach(i=>{const p=PL.find(x=>x.date===isoD(dayN(i)));GYM[i]={club:CLUB[i],t:p?`Fuerza · ${p.dia}`:'Fuerza',p,ex:p?p.ex:[]}});
-const GYMH=SEM.gymHora||'18:30';
-const CAMPO=SEM.campo||[
- 
-   {d:1,h:'19:30',t:'Resistencia: HIIT',o:'Intervalos de alta intensidad',parts:[]},
-  {d:3,h:'18:30',t:'Velocidad: ACC+ ACC− COD',o:'Aceleración, desaceleración y cambio de dirección',parts:[]},
-  {d:3,h:'18:50',t:'Resistencia: Fartlek',o:'Carrera continua con cambios de ritmo',parts:[]},
- 
-];
+const PL=window.PLAN||[];let GYM={},GYMH='18:30',CAMPO=[];
+function setWeek(l){SEM=SEMS.find(x=>x.lunes===l)||SEMS[SEMS.length-1];mon=new Date(SEM.lunes+'T00:00');const CLUB=Object.fromEntries((SEM.gymClub||[1,4]).map(i=>[i,1]));GYM={};
+ (()=>{const g=PL.map(x=>Math.round((new Date(x.date+'T00:00')-mon)/864e5)).filter(i=>i>=0&&i<7);return g.length?g:[0,1,2,4]})().forEach(i=>{const p=PL.find(x=>x.date===isoD(dayN(i)));GYM[i]={club:CLUB[i],t:p?`Fuerza · ${p.dia}`:'Fuerza',p,ex:p?p.ex:[]}});
+ GYMH=SEM.gymHora||'18:30';CAMPO=SEM.campo||[];}
+setWeek(SEM.lunes);
+/* Selector de semana: la actual y las anteriores; los tres selectores (.wksel) van juntos */
+const wkLabel=l=>{const a=new Date(l+'T00:00'),b=new Date(a);b.setDate(a.getDate()+6);return`Semana del ${f(a)} al ${f(b)}${l===SEMS[SEMS.length-1].lunes?' (actual)':''}`};
+function wkSels(){document.querySelectorAll('.wksel').forEach(s=>{s.innerHTML=SEMS.slice().reverse().map(x=>`<option value="${x.lunes}"${x.lunes===SEM.lunes?' selected':''}>${wkLabel(x.lunes)}</option>`).join('');s.onchange=()=>{setWeek(s.value);week();agenda();gym();campo();wkSels()}})}
 const PCOL=['#3d6fe0','#1f4fb0','#0d2a6b','#7f9be0'];
 let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
 const WELL=DBP.map(()=>Array.from({length:7},()=>+(2.2+rnd()*2.7).toFixed(1)));
@@ -288,6 +286,7 @@ function agenda(){
 }
 const vl=(u,n)=>{if(!u)return'';if(/^videos\//.test(u)&&/\/web\//.test(location.pathname))u='../'+u;if(/\.mp4$/i.test(u))return`<a class="vl vt" href="${esc(u)}" target="_blank" rel="noopener" data-t="${esc(n||'')}" aria-label="Ver video de ${esc(n||'')}"><img src="${esc(u.replace(/\.mp4$/i,'.jpg'))}" alt="" loading="lazy"><i>▶</i></a>`;return` <a class="vl" href="${esc(u)}" target="_blank" rel="noopener">▶ Video</a>`};
 function gym(){
+ {const p=Object.values(GYM).find(g=>g.p);if($('gmicro'))$('gmicro').textContent=p?p.p.meso.split('· ')[1].toLowerCase():'sin microciclo cargado'}
  $('gym').innerHTML=Object.entries(GYM).map(([i,g])=>{const d=dayN(+i),p=g.p;return`<div class="card${p?' tc tc-'+esc(p.tipo):''}">${p?`<span class="tbadge">${esc(p.tipo)}</span>`:''}<h3>${DAYS[d.getDay()]} ${f(d)}</h3><p class="sub">${esc(g.t)}${p?' · microciclo de '+esc(p.tipo):''} · ${g.club?'En el club '+GYMH:'Por su cuenta'}</p>${p&&p.ec?`<details class="ec"><summary>Entrada en calor · rolo y movilidad</summary>${p.ec.pre.map(x=>`<p>${esc(x)}</p>`).join('')}<h4>${esc(p.ec.mov.t)}</h4><ol type="A">${p.ec.mov.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${p.ec.post.length?`<p>Al terminar la sesión: ${esc(p.ec.post.join(', ').toLowerCase())}</p>`:''}</details><div class="bh bk">Activación</div>${p.ec.act.i.map((x,n)=>{const m=x.match(/^(.*?)\s+(x\s?\S.*)$/i),ns=(p.ec.act.t.match(/\d+/)||[''])[0];return`<div class="ex"><div class="lc"><b class="blk bx bk">${n+1}</b>${vl((p.ec.act.v||[])[n],m?m[1]:x)}</div><div><div>${esc(m?m[1]:x)}</div>${m?`<div class="d">Reps ${esc(m[2].replace(/^x\s?/i,''))}</div>`:''}</div><div class="rx" style="background:var(--card)">${ns?esc(ns)+' series':''}</div></div>`}).join('')}`:''}${g.ex.map((e,j)=>`${j===0||g.ex[j-1].k[0]!==e.k[0]?`<div class="bh b${esc(e.k[0])}">Bloque ${esc(e.k[0])}</div>`:''}<div class="ex"><div class="lc"><b class="blk bx b${esc(e.k[0])}">${esc(e.k)}</b>${vl(e.v,e.n)}</div><div><div>${esc(e.n)}</div><div class="d">${esc([e.s?`${e.t?'Tiempo':'Reps'} ${e.r}`:'Según indicación',e.rir,e.pat&&`Cluster por serie: ${e.pat}`].filter(Boolean).join(' · '))}</div>${e.note?`<div class="d">${/^CLUSTER/i.test(e.note)?'':'+ '}${esc(e.note)}</div>`:''}</div><div class="rx">${e.s?e.s+' series':'·'}</div></div>`).join('')}${g.ex.length?'':'<p class="meta">Ejercicios a definir.</p>'}</div>`}).join('');
 }
 function campo(){
@@ -419,7 +418,7 @@ function route(){
 }
 $('q').addEventListener('input',plist);$('fpos').addEventListener('change',plist);
 addEventListener('hashchange',route);
-week();agenda();gym();campo();evals();plist();radarInit();staff();route();
+week();agenda();gym();campo();wkSels();evals();plist();radarInit();staff();route();
 }
 </script>
 <script>
