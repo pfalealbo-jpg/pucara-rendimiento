@@ -117,6 +117,7 @@ textarea,input,select{font:inherit;font-size:16px;width:100%;border:2px solid va
 .day.today .dt small{color:#fff}
 .day h3{font-size:21px}
 .ev{padding:12px 0;border-top:1px solid var(--line)}
+.evg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:10px}.ev2{background:var(--card,light-dark(#fff,#151d33));border:1px solid var(--line);border-radius:20px;padding:16px 16px 14px;box-shadow:0 6px 18px rgba(13,42,107,.07)}.evh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.evh b{display:block;font-family:"Barlow Condensed";font-size:24px;line-height:1;letter-spacing:.01em}.evh small{display:block;font-size:13px;color:var(--mute);margin-top:3px}.chip{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap;background:light-dark(#eef2fb,#1c2640);color:var(--mute)}.chip.up{background:rgba(46,158,106,.14);color:#1f7a50}.chip.dn{background:rgba(217,31,42,.12);color:#c41824}.evv{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:12px 0 10px}.evv strong{font-family:"Barlow Condensed";font-size:40px;line-height:.9}.evv>span{font-size:16px;font-weight:600;color:var(--mute)}.evv small{flex-basis:100%;font-size:12px;color:var(--mute)}.evb{display:grid;gap:7px}.evb>div{display:grid;grid-template-columns:62px minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:13px}.evb span{color:var(--mute)}.evb .tr{height:10px;border-radius:999px;background:light-dark(#eef2fb,#1c2640);overflow:hidden}.evb i{display:block;height:100%;border-radius:999px}.evb .me i{background:linear-gradient(90deg,#d91f2a,#ff5a5f)}.evb .pv i{background:#5b7fd1}.evb .eq i{background:light-dark(#b8c6e6,#3a4a75)}.evb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}.evb .me span,.evb .me em{color:inherit;font-weight:700}
 .ev:first-of-type{border-top:0}
 .ev .bars{display:grid;gap:4px;margin-top:8px}
 .ev .bars div{display:grid;grid-template-columns:70px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13.5px}
@@ -195,6 +196,8 @@ details.ec h4{margin:10px 0 4px;font-size:16px}details.ec ol{margin:0;padding-le
 <script src="ses-campo.js"></script>
 <script>
 {
+const TDESC={'CMJ':'Altura de salto','IMTP':'Fuerza isométrica máxima','10 m':'Sprint 10 m · tiempo','30 m':'Sprint 30 m · tiempo','Yo-Yo':'Resistencia intermitente · nivel','Salto horizontal':'Distancia de salto','1000 m':'Carrera 1000 m · tiempo'};
+const tDesc=t=>(TDESC[t.name||t.k]||'')+(t.u&&t.u!=='nivel'?` (${t.u})`:'');
 const cH=c=>c.m?c.h:(c.h==='Individual'?'Individual':'Club con PF · '+c.h+' hs');
 const DAYS=['dom','lun','mar','mié','jue','vie','sáb'];
 const fmtD=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
@@ -499,15 +502,17 @@ function viewEval(){
  const last=rows.map(r=>r.act[0]).sort().pop();
  const hello=rows.length?`<p>${esc(me_.n)} · última toma ${fd(last)}</p><h1>${withPrev.length?`Mejoraste en ${better} de ${withPrev.length} tests`:`${rows.length} tests evaluados`}</h1>`
   :`<p>${esc(me_.n)}</p><h1>Sin evaluaciones todavía</h1>`;
- const inner=rows.length?`<div class="card">${rows.map(e=>{
+ const inner=rows.length?`<div class="evg">${rows.map(e=>{
   const vals=[e.act[1],e.prev?e.prev[1]:e.act[1],e.eq];
   const pct=v=>Math.max(8,Math.min(100,Math.round(e.hi?v/Math.max(...vals)*100:Math.min(...vals)/v*100)));
   const dif=e.prev?e.act[1]-e.prev[1]:null;const good=dif===null?null:e.hi?dif>0:dif<0;
-  return`<div class="ev"><div class="row"><b>${esc(e.name)}</b>${dif===null?'<span class="mute">primera toma</span>':`<span class="delta ${good?'up':'dn'}">${dif>0?'+':''}${+dif.toFixed(2)} ${esc(e.u)}</span>`}</div>
-  <div class="bars"><div class="me"><span>${fd(e.act[0])}</span><i style="width:${pct(e.act[1])}%"></i><em>${e.act[1]} ${esc(e.u)}</em></div>
-  ${e.prev?`<div><span>${fd(e.prev[0])}</span><i style="width:${pct(e.prev[1])}%;opacity:.55"></i><em>${e.prev[1]}</em></div>`:''}
-  <div><span>Plantel</span><i style="width:${pct(e.eq)}%;opacity:.3"></i><em>${e.eq}</em></div></div></div>`}).join('')}
-  <p class="note">Mejor valor de cada fecha. En tiempos (10 m, 30 m, 1000 m) menos es mejor. Plantel = promedio de la última toma de cada jugador.</p></div>
+  const fmtv=v=>String(v).replace('.',','),cmp=e.hi?'más alto es mejor':'menos es mejor';
+  return`<div class="ev2"><div class="evh"><div><b>${esc(e.name)}</b><small>${esc(tDesc(e))}</small></div>${dif===null?'<span class="chip">primera toma</span>':Math.abs(dif)<0.005?'<span class="chip">= igual que la anterior</span>':`<span class="chip ${good?'up':'dn'}">${good?'▲':'▼'} ${dif>0?'+':''}${fmtv(+dif.toFixed(2))} ${esc(e.u)}</span>`}</div>
+  <div class="evv"><strong>${fmtv(e.act[1])}</strong><span>${esc(e.u)}</span><small>${fd(e.act[0])} · ${cmp}</small></div>
+  <div class="evb"><div class="me"><span>Última</span><div class="tr"><i style="width:${pct(e.act[1])}%"></i></div><em>${fmtv(e.act[1])}</em></div>
+  ${e.prev?`<div class="pv"><span>${fd(e.prev[0])}</span><div class="tr"><i style="width:${pct(e.prev[1])}%"></i></div><em>${fmtv(e.prev[1])}</em></div>`:''}
+  <div class="eq"><span>Plantel</span><div class="tr"><i style="width:${pct(e.eq)}%"></i></div><em>${fmtv(e.eq)}</em></div></div></div>`}).join('')}</div>
+  <p class="note">Mejor valor de cada fecha. En tiempos (10 m, 30 m, 1000 m) menos es mejor. Plantel = promedio de la última toma de cada jugador.</p>
   <p class="sheet">Datos reales de PRUEBAS DE RENDIMIENTO PUCARÁ</p>`
   :`<div class="card"><p style="margin:0">No encontramos tus evaluaciones en la planilla. Si ya hiciste tests, avisale al preparador físico para que revise cómo figura tu nombre.</p></div>`;
  shell(inner,hello);

@@ -123,6 +123,7 @@ td small.pc{display:block;font-size:10.5px;font-weight:600;color:var(--mute);mar
 .facts span{font-size:13px;color:var(--mute)}
 .tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .tcard{background:var(--card2);border-radius:18px;padding:14px 16px}
+.tdsc{font-weight:500;color:var(--mute);font-size:.92em}
 .tcard .v{font-family:Outfit;font-size:32px;font-weight:800;line-height:1.1}
 .tcard .v small{font-size:15px;color:var(--mute);font-weight:600;margin-left:4px}
 .spk{position:relative;height:118px;margin-top:10px}
@@ -334,10 +335,12 @@ function spark(t,a){
  const pts=a.map((x,i)=>[(lg?10:6)+i*(lg?80:88)/(n-1),6+(t.hi?(mx-x[1]):(x[1]-mn))/r*88]);
  const m=n>6;return`<div class="spk${m?' many':''}"><div class="pl"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--blue3)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>${pts.map((p,i)=>`<i class="${i===n-1?'last':''}" data-i="${i}" role="button" tabindex="0" aria-label="Ver ${fd(a[i][0])}: ${a[i][1]}" style="left:${p[0]}%;top:${p[1]}%"></i><b class="${m&&i%2&&p[1]<80?'dn':''}" style="left:${p[0]}%;top:${p[1]}%">${a[i][1]}</b>`).join('')}</div>${pts.map((p,i)=>`<span class="${m&&i%2?'alt':''}" style="left:${p[0]}%">${lg?fd(a[i][0]):fd(a[i][0]).slice(0,5)}</span>`).join('')}</div>`;
 }
+const TDESC={'CMJ':'Altura de salto','IMTP':'Fuerza isométrica máxima','10 m':'Sprint 10 m · tiempo','30 m':'Sprint 30 m · tiempo','Yo-Yo':'Resistencia intermitente · nivel','Salto horizontal':'Distancia de salto','1000 m':'Carrera 1000 m · tiempo'};
+const tDesc=t=>(TDESC[t.k||t.name]||'')+(t.u&&t.u!=='nivel'?` (${t.u})`:'');
 function tHead(t,a,k){
  const l=a[k],pr=k>0?a[k-1]:null,dif=pr?l[1]-pr[1]:null,good=dif===null?null:t.hi?dif>0:dif<0;
  const all=Object.values(t.d).map(x=>x[x.length-1][1]),pc=Math.round(all.filter(v=>t.hi?v<=l[1]:v>=l[1]).length/all.length*100);
- return`<div class="th"><div class="meta" style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--ink)">${esc(t.k)}</b><span>${k<a.length-1?'Toma del ':''}${fd(l[0])}</span></div><div class="v">${l[1]}<small>${esc(t.u)}</small></div>
+ return`<div class="th"><div class="meta" style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--ink)">${esc(t.k)} <span class="tdsc">· ${esc(tDesc(t))}</span></b><span>${k<a.length-1?'Toma del ':''}${fd(l[0])}</span></div><div class="v">${l[1]}<small>${esc(t.u)}</small></div>
    <div class="meta">${dif===null?'Primera toma':`<span class="delta ${good?'up':'dn'}">${dif>0?'+':''}${+dif.toFixed(2)}</span> vs ${fd(pr[0])}`} · percentil ${pc}</div>
    <div class="pct"><i style="width:${pc}%"></i></div></div>`;
 }
