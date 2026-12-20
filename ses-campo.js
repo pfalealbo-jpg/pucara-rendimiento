@@ -19,6 +19,7 @@ st.textContent=`.sr{margin-top:10px;padding:12px;border-radius:14px;background:r
 .sr-c span{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(61,111,224,.14);color:inherit;white-space:nowrap}
 .sr-c .k{background:linear-gradient(135deg,#0d2a6b,#1f4fb0);color:#fff}
 .sr-c .z{color:#fff}
+.so{margin:6px 0 12px}.so ol{list-style:none;padding:0;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}.so li{display:inline-flex;align-items:center;gap:6px}.so li i{width:12px;height:12px;border-radius:3px;display:inline-block}.so-t td small{display:block;opacity:.65;font-size:10.5px}.so-t tr.me td{color:#c8102e;font-weight:600}
 .sr-e{font-size:13px;opacity:.85;margin-bottom:10px;line-height:1.4}
 .sr-h{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:6px}
 .sr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
@@ -94,18 +95,30 @@ const dname=f=>DS[new Date(f+'T00:00').getDay()];
 const pv=p=>p.lo!=null?` ${p.lo}–${p.hi}% VFA`:'';
 const w1=s=>String(s||'').split(/[\s(]/)[0];
 /* Busca la sesión de esa fecha y hora; si la fila de la planilla no tiene hora, la empareja por el nombre (ej. "Resistencia: Fartlek"). */
-function find(f,h){
+function find(f,h,tt){
  const L=(window.SESIONES||[]).filter(s=>s.f===f);if(!L.length)return null;
  const byH=L.find(x=>x.h&&h&&x.h===h);if(byH)return byH;
  const d=new Date(f+'T00:00'),WS=window.SEMANAS||[window.SEMANA].filter(Boolean),W=WS.find(w=>{const k=(d-new Date(w.lunes+'T00:00'))/864e5;return k>=0&&k<7})||window.SEMANA,lun=W&&new Date(W.lunes+'T00:00');
  const di=lun?Math.round((d-lun)/864e5):-1,cs=W?(W.campo||[]).filter(c=>c.d===di):[];
- const c=cs.find(x=>x.h===h),t=c?String(c.t||'').toUpperCase():'';
+ const c=tt?{t:tt}:cs.find(x=>x.h===h),t=c?String(c.t||'').toUpperCase():'';
  const sinH=L.filter(x=>!x.h);
  if(t){const k=sinH.find(x=>w1(x.met)&&t.includes(w1(x.met).toUpperCase()));if(k)return k;}
  return L.length===1&&(!h||!L[0].h)&&cs.length<=1?L[0]:null;
 }
-window.sesResumen=function(f,h,mg,ml){
- const s=find(f,h);if(!s)return'';
+
+/* Orden de cada repetición del fartlek (columna ORDEN de la pestaña FARTLEK) y velocidad de cada grupo en cada tramo (VFA del grupo × % del ritmo). */
+const n2=x=>x.toFixed(2).replace('.',',');
+function ordH(s,mg){
+ if(!s.p||!s.ord||!s.ord.length)return'';
+ const P=s.ord.map(k=>s.p.find(p=>p.k===k)).filter(p=>p&&p.seg);if(!P.length)return'';
+ const st=P.map((p,i)=>`<li><i style="background:${RC[p.k]||OTRO}"></i><b>${i+1}.</b> ${tfm(p.seg)} ${e((RN[p.k]||p.k).toLowerCase())}${pv(p)}</li>`).join('');
+ const RG=(window.RES&&RES.grupos)||[];
+ const rows=s.g.map(g=>{const G=RG.find(x=>x.g===g);if(!G)return'';return`<tr${g===mg?' class="me"':''}><td>G${g}</td>${P.map(p=>p.lo!=null?`<td>${n2(G.ref*p.lo/100)}–${n2(G.ref*p.hi/100)} m/s<small>${Math.round(G.ref*(p.lo+p.hi)/200*p.seg)} m</small></td>`:'<td>–</td>').join('')}</tr>`}).join('');
+ return`<div class="so"><div class="sr-h">Orden de cada repetición</div><ol>${st}</ol>${rows?`<div class="sw-tb"><table class="so-t"><thead><tr><th>Grupo</th>${P.map((p,i)=>`<th>${i+1}. ${e(RN[p.k]||p.k)} ${tfm(p.seg)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><div class="sr-n">Velocidad de cada tramo según la VFA del grupo y, debajo, los metros aproximados de ese tramo en una repetición.</div>`:''}</div>`;
+}
+const tfm=t=>{const m=Math.floor(t/60),x=t%60;return m?`${m}'${x?String(x).padStart(2,'0')+'"':''}`:`${x}"`};
+window.sesResumen=function(f,h,mg,ml,tt){
+ const s=find(f,h,tt);if(!s)return'';
  const zz=(s.p||[]).map(p=>`<span class="z" style="background:${RC[p.k]||OTRO}">${e(RN[p.k]||p.k)}${e(pv(p))}</span>`).join('');
  const chips=[s.met&&`<span class="k">${e(s.met)}</span>`,s.gps&&`<span class="gk">Medido con GPS · ${s.gps.n} jug.</span>`,s.vam!==''&&s.vam!=null&&`<span>${e(s.vam)}${typeof s.vam==='number'?'%':''} VFA</span>`,zz,s.tt&&`<span>${e(s.tt)} de trabajo</span>`,s.dur&&`<span>${e(s.dur)} tiempo total</span>`].filter(Boolean).join('');
  const mb=i=>s.p?`<div class="mb">${s.p.map(p=>`<span style="flex:${p.m[i]||0};background:${RC[p.k]||OTRO}"></span>`).join('')}</div>`:'';
@@ -139,7 +152,7 @@ window.sesResumen=function(f,h,mg,ml){
    h+=`<div class="gc-narrow">${nm.map((n,j)=>`<div class="gc-hd">${n}</div><div class="gc-pm1">${rows.map((r,ri)=>lab(r)+cell(r,ri,j,1.7)).join('')}</div>`).join('')}</div>`;}
   return`<div class="gc">${h}</div>`};
  const g=(plan||G)?`<div class="sr-h">${plan?'Metros por grupo (plan)':'Metros por grupo (GPS)'}${G&&plan?' · GPS real':''}${ref()?' · % del partido':''}${mg?' · el tuyo en rojo':''}</div>${(G||plan)?gch():`<div class="sr-g">${s.g.map(tile).join('')}</div>`}${G?`<div class="sr-n">${plan?'GPS = metros reales (STATSports, incluye pausas), promedio de los jugadores del grupo con GPS.':'Sin metros planificados: valores reales del GPS (STATSports), promedio de los jugadores del grupo con GPS.'}</div>`:''}${G&&G.sg&&G.sg.length?'<div class="sr-n">Sin test = jugadores con GPS que no hicieron el test de 1000 m (sin grupo).</div>':''}${ref()?`<div class="sr-n">% del partido = metros de la sesión ÷ ${refTxt()}.</div>`:''}`:'';
- return`<div class="sr">${chips?`<div class="sr-c">${chips}</div>`:''}${s.est?`<div class="sr-e">${e(s.est)}</div>`:''}${g}</div>`;
+ return`<div class="sr">${chips?`<div class="sr-c">${chips}</div>`:''}${s.est?`<div class="sr-e">${e(s.est)}</div>`:''}${ordH(s,mg)}${g}</div>`;
 };
 window.sesSemana=function(lunes,mg,ml){
  if(!lunes)return'';

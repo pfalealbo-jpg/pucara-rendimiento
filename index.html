@@ -474,7 +474,7 @@ function viewCampo(){
  const myJ=window.RES&&RES.jug.find(x=>String(x.id)===String(S.user)),myG=myJ&&myJ.g,myL=myJ&&window.sesLinea?sesLinea(myJ.id):null;
  const inner=(SEMS.length>1?`<select class="wks" id="cwk" aria-label="Elegir semana">${SEMS.slice().reverse().map(x=>`<option value="${x.lunes}"${x.lunes===W.lunes?' selected':''}>${wkLbl(x.lunes,SEMS[SEMS.length-1].lunes)}</option>`).join('')}</select>`:'')+resCard()+(window.sesSemana?sesSemana(W.lunes,myG,myL):'')+`<div class="card">${[0,1,2,3,4,5,6].map(i=>{const d=dN(i),cs=W.campo.filter(c=>c.d===i),g=PL.find(x=>x.date===iso(d)),club=W.gymClub.includes(i);
   return`<div class="day${+d===+today?' today':''}"><div class="dt"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div><div>
-  ${cs.map(c=>`<div style="margin-bottom:8px"><div class="row"><h3>${esc(c.t)}</h3><span class="mute">${c.m?'':'Campo · '}${esc(cH(c))}${c.l?' · '+esc(c.l):''}</span></div><div class="mute">${esc(c.o)}</div>${window.sesResumen?sesResumen(iso(d),c.h,myG,myL):''}</div>`).join('')}
+  ${cs.map(c=>`<div style="margin-bottom:8px"><div class="row"><h3>${esc(c.t)}</h3><span class="mute">${c.m?'':'Campo · '}${esc(cH(c))}${c.l?' · '+esc(c.l):''}</span></div><div class="mute">${esc(c.o)}</div>${window.sesResumen?sesResumen(iso(d),c.h,myG,myL,c.t):''}</div>`).join('')}
   ${g?`<div class="mute">Gimnasio · Fuerza ${esc(g.dia)} · ${esc(g.tipo)}${club?' · en el club '+esc(W.gymHora):' · individual, por su cuenta'}</div>`:''}
   ${!cs.length&&!g?'<div class="mute">Descanso</div>':''}</div></div>`}).join('')}</div>${window.sesAcum?sesAcum(W.lunes,myG):''}
   <p class="sheet">Planilla ORGANIZACIÓN SEMANAL, la misma que usa la web</p>`;

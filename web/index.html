@@ -294,7 +294,7 @@ function gym(){
 function campo(){
  if($('campo-sem'))$('campo-sem').innerHTML=window.sesSemana?sesSemana(isoD(mon)):'';if($('campo-acum'))$('campo-acum').innerHTML=window.sesAcum?sesAcum(isoD(mon)):'';
  $('campo').innerHTML=CAMPO.map(c=>{const d=dayN(c.d),tot=c.parts.reduce((a,p)=>a+p[1],0);
-  return`<div class="ses${c.m?' match':''}"><div class="dt"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div><div><div class="meta">${c.m?'':'Campo · '}${esc(cH(c))}${c.l?' · '+esc(c.l):''}${tot?' · '+tot+' min':''}</div><h3>${esc(c.t)}</h3><div>${esc(c.o)}</div>${window.sesResumen?sesResumen(isoD(d),c.h):''}
+  return`<div class="ses${c.m?' match':''}"><div class="dt"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div><div><div class="meta">${c.m?'':'Campo · '}${esc(cH(c))}${c.l?' · '+esc(c.l):''}${tot?' · '+tot+' min':''}</div><h3>${esc(c.t)}</h3><div>${esc(c.o)}</div>${window.sesResumen?sesResumen(isoD(d),c.h,undefined,undefined,c.t):''}
   <div class="tl">${c.parts.map((p,j)=>`<i style="width:${p[1]/tot*100}%;background:${c.m?'var(--red)':PCOL[j%4]}"></i>`).join('')}</div>
   <div class="meta" style="margin-top:8px">${c.parts.map(p=>`${esc(p[0])} ${p[1]}'`).join(' · ')}</div></div></div>`}).join('');
 }
