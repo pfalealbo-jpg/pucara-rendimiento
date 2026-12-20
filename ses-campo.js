@@ -20,7 +20,7 @@ st.textContent=`.sr{margin-top:10px;padding:12px;border-radius:14px;background:r
 .sr-c .k{background:linear-gradient(135deg,#0d2a6b,#1f4fb0);color:#fff}
 .sr-c .z{color:#fff}
 .so{margin:6px 0 12px}.so ol{list-style:none;padding:0;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}.so li{display:inline-flex;align-items:center;gap:6px}.so li i{width:12px;height:12px;border-radius:3px;display:inline-block}.so-t td small{display:block;opacity:.65;font-size:10.5px}.so-t tr.me td{color:#c8102e;font-weight:600}
-.sr-e{font-size:13px;opacity:.85;margin-bottom:10px;line-height:1.4}
+.sr-e{font-size:15px;font-weight:700;line-height:1.4;margin:2px 0 12px;padding:9px 12px;border-radius:10px;background:rgba(13,42,107,.08);border-left:4px solid #d91f2a;color:inherit}.sr-e b{color:#d91f2a}
 .sr-h{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:6px}
 .sr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
 .sr-t{border-radius:10px;padding:6px 4px;text-align:center;background:rgba(127,127,127,.08);border:1px solid rgba(127,127,127,.16)}
@@ -152,7 +152,7 @@ window.sesResumen=function(f,h,mg,ml,tt){
    h+=`<div class="gc-narrow">${nm.map((n,j)=>`<div class="gc-hd">${n}</div><div class="gc-pm1">${rows.map((r,ri)=>lab(r)+cell(r,ri,j,1.7)).join('')}</div>`).join('')}</div>`;}
   return`<div class="gc">${h}</div>`};
  const g=(plan||G)?`<div class="sr-h">${plan?'Metros por grupo (plan)':'Metros por grupo (GPS)'}${G&&plan?' · GPS real':''}${ref()?' · % del partido':''}${mg?' · el tuyo en rojo':''}</div>${(G||plan)?gch():`<div class="sr-g">${s.g.map(tile).join('')}</div>`}${G?`<div class="sr-n">${plan?'GPS = metros reales (STATSports, incluye pausas), promedio de los jugadores del grupo con GPS.':'Sin metros planificados: valores reales del GPS (STATSports), promedio de los jugadores del grupo con GPS.'}</div>`:''}${G&&G.sg&&G.sg.length?'<div class="sr-n">Sin test = jugadores con GPS que no hicieron el test de 1000 m (sin grupo).</div>':''}${ref()?`<div class="sr-n">% del partido = metros de la sesión ÷ ${refTxt()}.</div>`:''}`:'';
- return`<div class="sr">${chips?`<div class="sr-c">${chips}</div>`:''}${s.est?`<div class="sr-e">${e(s.est)}</div>`:''}${ordH(s,mg)}${g}</div>`;
+ return`<div class="sr">${chips?`<div class="sr-c">${chips}</div>`:''}${s.est?`<div class="sr-e"><b>TRABAJO:</b> ${e(String(s.est).replace(/^TRABAJO:\s*/,''))}</div>`:''}${ordH(s,mg)}${g}</div>`;
 };
 window.sesSemana=function(lunes,mg,ml){
  if(!lunes)return'';
