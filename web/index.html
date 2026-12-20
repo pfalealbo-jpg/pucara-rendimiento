@@ -341,7 +341,13 @@ function spark(t,a,p){
  const m=n>6;return`<div class="spk${m?' many':''}"><div class="pl"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b6fd8" stop-opacity=".3"/><stop offset="1" stop-color="#3b6fd8" stop-opacity="0"/></linearGradient><linearGradient id="${gid}l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d2a6b"/><stop offset="1" stop-color="#3b6fd8"/></linearGradient></defs>${q?`<line class="sref" x1="0" x2="100" y1="${yq}" y2="${yq}" vector-effect="non-scaling-stroke"/>`:''}<polygon class="sar" points="${ln} ${pts[n-1][0]},106 ${pts[0][0]},106" fill="url(#${gid})"/><polyline class="sln" points="${ln}" fill="none" stroke="url(#${gid}l)" stroke-width="2.8" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>${q?`<em class="sreft" style="top:${yq}%">prom. ${esc(SPOS(q.pos))} ${q.v}</em>`:''}${pts.map((p,i)=>`<i class="${i===n-1?'last':''}" data-i="${i}" role="button" tabindex="0" aria-label="Ver ${fd(a[i][0])}: ${a[i][1]}" style="left:${p[0]}%;top:${p[1]}%"></i><b class="${m&&i%2&&p[1]<80?'dn':''}" style="left:${p[0]}%;top:${p[1]}%">${TMS[t.k]?mmss(a[i][1]):a[i][1]}</b>`).join('')}</div>${pts.map((p,i)=>`<span class="${m&&i%2?'alt':''}" style="left:${p[0]}%">${lg?fd(a[i][0]):fd(a[i][0]).slice(0,5)}</span>`).join('')}</div>`;
 }
 /* Métricas extra de cada test (DB.m, pestañas de PRUEBAS) y mejor 1RM estimada por ejercicio (DB.vbt) */
-const MCARD={'CMJ':['irp','rsim','asa'],'IMTP':['fpr','rfd','asi'],'30 m':['vmx','p510'],'Yo-Yo':['vfy'],'1000 m':['vf1']};
+const MCARD={'CMJ':['asa'],'IMTP':['asi']};
+const MORD=[['CMJ',['irp','rsim']],['IMTP',['fpr','rfd']],['10 m',[]],['30 m',['vmx','p510']],['Yo-Yo',['vfy']],['Salto horizontal',[]],['1000 m',['vf1']],['Bronco',[]]];
+/* Todas las métricas por separado: cada test y cada métrica extra (DB.m) con su propia tarjeta, en el orden de la lista del PF */
+function evTests(){const T=(window.DB&&DB.tests)||{},M=(window.DB&&DB.m)||{},out=[];
+ MORD.forEach(([n,ex])=>{if(T[n])out.push(Object.assign({k:n,name:n},T[n]));ex.forEach(k=>{const m=M[k];if(m)out.push({k:m.t+' · '+m.l,name:m.t+' · '+m.l,ti:m.t,desc:m.l+(m.u?` (${m.u})`:''),u:m.u,hi:m.hi,d:m.d})})});
+ Object.keys(T).forEach(n=>{if(!out.some(x=>x.k===n))out.push(Object.assign({k:n,name:n},T[n]))});return out}
+
 const TMS={'1000 m':1,'Bronco':1};
 const mmss=v=>{v=Math.round(v);return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
 const mfmt=v=>String(v).replace('.',',');
@@ -359,26 +365,26 @@ function vbtCard(pid,cls){
  return`<div class="${cls}"><div class="mvh"><b>VBT</b><small>Mejor 1RM estimada por ejercicio</small></div><div class="mx">${L.map(x=>`<div><span>${x[0]}</span><b>${mfmt(x[1])} <small>kg</small></b><em class="mvd">${mfd(x[2])}</em></div>`).join('')}</div></div>`;
 }
 const TDESC={'Bronco':'Bronco test · tiempo','CMJ':'Altura de salto','IMTP':'Fuerza isométrica máxima','10 m':'Sprint 10 m · tiempo','30 m':'Sprint 30 m · tiempo','Yo-Yo':'Resistencia intermitente · nivel','Salto horizontal':'Distancia de salto','1000 m':'Carrera 1000 m · tiempo'};
-const tDesc=t=>(TDESC[t.k||t.name]||'')+(t.u&&t.u!=='nivel'?` (${TMS[t.k||t.name]?'mm:ss':t.u})`:'');
+const tDesc=t=>t.desc?t.desc:(TDESC[t.k||t.name]||'')+(t.u&&t.u!=='nivel'?` (${TMS[t.k||t.name]?'mm:ss':t.u})`:'');
 const SPOS=p=>({'Ala (Lado Abierto)':'ala','Ala (Lado Ciego)':'ala','Pilar Izquierdo':'pilar izq.','Pilar Derecho':'pilar der.','Wing (Izquierdo)':'wing izq.','Wing (Derecho)':'wing der.','Segunda Línea':'2ª línea','Primer Centro':'1er centro','Segundo Centro':'2º centro','Medio Scrum':'medio scrum'}[p]||String(p||'').toLowerCase());
 const posAvg=(t,p)=>{const m=p&&p.pos?DBP.filter(x=>x.id!==p.id&&x.pos===p.pos&&t.d[x.id]&&t.d[x.id].length):[];if(!m.length)return null;const v=m.map(x=>t.d[x.id][t.d[x.id].length-1][1]);return{v:+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2),n:v.length,pos:p.pos}};
 function tHead(t,a,k,p){
  const l=a[k],pr=k>0?a[k-1]:null,dif=pr?l[1]-pr[1]:null,good=dif===null?null:t.hi?dif>0:dif<0;
  const all=Object.values(t.d).map(x=>x[x.length-1][1]),pc=Math.round(all.filter(v=>t.hi?v<=l[1]:v>=l[1]).length/all.length*100);
- return`<div class="th"><div class="meta" style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--ink)">${esc(t.k)} <span class="tdsc">· ${esc(tDesc(t))}</span></b><span>${k<a.length-1?'Toma del ':''}${fd(l[0])}</span></div>
+ return`<div class="th"><div class="meta" style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--ink)">${esc(t.ti||t.k)} <span class="tdsc">· ${esc(tDesc(t))}</span></b><span>${k<a.length-1?'Toma del ':''}${fd(l[0])}</span></div>
    <div class="meta">${dif===null?'Primera toma':`<span class="delta ${good?'up':'dn'}">${dif>0?'+':''}${+dif.toFixed(2)}</span> vs ${fd(pr[0])}`} · percentil ${pc}${(q=>q?` · <span title="Promedio de la última toma de ${q.n} jugadores de su puesto">prom. ${esc(SPOS(q.pos))} ${q.v}</span>`:'')(posAvg(t,p))}</div>
    <div class="pct"><i style="width:${pc}%"></i></div></div>`;
 }
 function prof(id){
  const p=DBP.find(x=>String(x.id)===id);if(!p){$('pprof').innerHTML='<p>No encontramos ese jugador.</p>';return}
- const T=TESTS.filter(t=>hist(t,p.id).length);
+ const PT=evTests(),T=PT.filter(t=>hist(t,p.id).length);
  $('pprof').innerHTML=`<a class="back" href="#jugadores">← Todos los jugadores</a>
  <div class="prof"><div class="card id"><div class="av">${esc(ini(p.n))}</div><div><h2 style="font-size:30px">${esc(p.n)}</h2><p class="meta" style="margin:6px 0 0">${esc(p.pos||'Sin puesto')}${p.pos2?' · alternativo '+esc(p.pos2):''}</p></div>
   <div class="facts"><div><b>${p.peso??'·'}</b><span>kg</span></div><div><b>${p.alt??'·'}</b><span>cm</span></div><div><b>${T.length}</b><span>tests con datos</span></div><div><b>${T.reduce((a,t)=>a+hist(t,p.id).length,0)}</b><span>tomas en total</span></div></div></div>
  <div class="card"><h3>Evaluaciones</h3><p class="sub">Último valor, cambio contra la toma anterior y posición en el plantel (percentil: 100 es el mejor).</p>
   ${T.length?`<div class="tests">${T.map(t=>{const a=hist(t,p.id);return`<div class="tcard" data-k="${esc(t.k)}">${tHead(t,a,a.length-1,p)}${spark(t,a,p)}${mExtra(t.k,p.id)}</div>`}).join('')}${vbtCard(p.id,'tcard')}</div>`:'<p>Todavía no tiene evaluaciones en la planilla, o su nombre figura distinto en las pestañas de tests.</p>'}
  </div></div>`;
- $('pprof').querySelectorAll('.tcard[data-k]').forEach(c=>{const t=TESTS.find(x=>x.k===c.dataset.k),a=hist(t,p.id);
+ $('pprof').querySelectorAll('.tcard[data-k]').forEach(c=>{const t=PT.find(x=>x.k===c.dataset.k),a=hist(t,p.id);
   c.querySelectorAll('.spk i[data-i]').forEach(d=>{const go=()=>{c.querySelector('.th').outerHTML=tHead(t,a,+d.dataset.i,p);c.querySelectorAll('.spk i').forEach(x=>x.classList.toggle('last',x===d))};d.onclick=go;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})});
 }
 
