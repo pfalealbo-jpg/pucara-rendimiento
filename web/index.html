@@ -139,7 +139,7 @@ td small.pc{display:block;font-size:10.5px;font-weight:600;color:var(--mute);mar
 .pct{height:8px;border-radius:5px;background:var(--soft);margin-top:10px;overflow:hidden}
 .pct i{display:block;height:100%;background:linear-gradient(90deg,var(--blue2),var(--red))}
 .spk .sln{animation:sdr 1s ease-out both}.spk svg{animation:srv 1s cubic-bezier(.2,.8,.2,1) both}.spk .sref{stroke:var(--red);stroke-width:1.4;stroke-dasharray:4 4;opacity:.6}.spk .sreft{position:absolute;right:0;transform:translateY(calc(-100% - 2px));font:600 10.5px Inter,sans-serif;font-style:normal;color:var(--red);opacity:.85;white-space:nowrap}.spk i{box-shadow:0 0 0 2.5px var(--card2);transition:transform .15s}.spk i:hover{transform:translate(-50%,-50%) scale(1.35)}.spk i.last{box-shadow:0 0 0 3px var(--card2),0 2px 8px rgba(217,31,42,.5)}.spk i,.spk b{animation:sfd .4s ease-out .8s both}.pct i{animation:pgr .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}@keyframes srv{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes sfd{from{opacity:0}to{opacity:1}}@keyframes pgr{from{transform:scaleX(0)}to{transform:scaleX(1)}}@media (prefers-reduced-motion:reduce){.spk svg,.spk i,.spk b,.pct i{animation:none}}
-.delta{font-weight:700}
+.delta{font-weight:700}.dchip{display:block;margin-top:4px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}.dchip.up{background:rgba(46,158,106,.14);color:#1f7a50}.dchip.dn{background:rgba(217,31,42,.12);color:#c41824}
 .up{color:var(--ok)}.dn{color:var(--bad)}
 .back{display:inline-flex;align-items:center;gap:6px;color:light-dark(#1f4fb0,#9db9ff);font-weight:600;text-decoration:none;margin-bottom:14px;min-height:44px}
 .flag{display:inline-block;background:light-dark(#fff4d6,#3a2c05);color:light-dark(#7a5600,#f5c84c);font-size:13px;font-weight:600;border-radius:999px;padding:4px 12px;margin-top:10px}
@@ -371,7 +371,7 @@ const posAvg=(t,p)=>{const m=p&&p.pos?DBP.filter(x=>x.id!==p.id&&x.pos===p.pos&&
 function tHead(t,a,k,p){
  const l=a[k],pr=k>0?a[k-1]:null,dif=pr?l[1]-pr[1]:null,good=dif===null?null:t.hi?dif>0:dif<0;
  const all=Object.values(t.d).map(x=>x[x.length-1][1]),pc=Math.round(all.filter(v=>t.hi?v<=l[1]:v>=l[1]).length/all.length*100);
- return`<div class="th"><div class="meta" style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--ink)">${esc(t.ti||t.k)} <span class="tdsc">· ${esc(tDesc(t))}</span></b><span>${k<a.length-1?'Toma del ':''}${fd(l[0])}</span></div>
+ return`<div class="th"><div class="meta" style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--ink)">${esc(t.ti||t.k)} <span class="tdsc">· ${esc(tDesc(t))}</span></b><span style="text-align:right">${k<a.length-1?'Toma del ':''}${fd(l[0])}${dif===null?'':`<span class="dchip ${Math.abs(dif)<0.005?'':good?'up':'dn'}">${Math.abs(dif)<0.005?'=':good?'▲':'▼'} ${dif>0?'+':''}${TMS[t.k]?Math.round(dif):+dif.toFixed(2)} ${esc(t.u)}</span>`}</span></div>
    <div class="meta">${dif===null?'Primera toma':`<span class="delta ${good?'up':'dn'}">${dif>0?'+':''}${+dif.toFixed(2)}</span> vs ${fd(pr[0])}`} · percentil ${pc}${(q=>q?` · <span title="Promedio de la última toma de ${q.n} jugadores de su puesto">prom. ${esc(SPOS(q.pos))} ${q.v}</span>`:'')(posAvg(t,p))}</div>
    <div class="pct"><i style="width:${pc}%"></i></div></div>`;
 }
