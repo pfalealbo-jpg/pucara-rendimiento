@@ -117,7 +117,7 @@ textarea,input,select{font:inherit;font-size:16px;width:100%;border:2px solid va
 .day.today .dt small{color:#fff}
 .day h3{font-size:21px}
 .ev{padding:12px 0;border-top:1px solid var(--line)}
-.evg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:10px}.ev2{background:var(--card,light-dark(#fff,#151d33));border:1px solid var(--line);border-radius:20px;padding:16px 16px 14px;box-shadow:0 6px 18px rgba(13,42,107,.07)}.evh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.evh b{display:block;font-family:"Barlow Condensed";font-size:24px;line-height:1;letter-spacing:.01em}.evh small{display:block;font-size:13px;color:var(--mute);margin-top:3px}.chip{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap;background:light-dark(#eef2fb,#1c2640);color:var(--mute)}.chip.up{background:rgba(46,158,106,.14);color:#1f7a50}.chip.dn{background:rgba(217,31,42,.12);color:#c41824}.evd{font-size:12.5px;color:var(--mute);margin:10px 0 10px}.evv{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:12px 0 10px}.evv strong{font-family:"Barlow Condensed";font-size:40px;line-height:.9}.evv>span{font-size:16px;font-weight:600;color:var(--mute)}.evv small{flex-basis:100%;font-size:12px;color:var(--mute)}.evb{display:grid;gap:7px}.evb>div{display:grid;grid-template-columns:62px minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:13px}.evb span{color:var(--mute)}.evb .tr{height:10px;border-radius:999px;background:light-dark(#eef2fb,#1c2640);overflow:hidden}.evb i{display:block;height:100%;border-radius:999px}.evb .me i{background:linear-gradient(90deg,#d91f2a,#ff5a5f)}.evb .pv i{background:#5b7fd1}.evb .eq i{background:light-dark(#b8c6e6,#3a4a75)}.evb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}.evb .me span,.evb .me em{color:inherit;font-weight:700}
+.evg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:10px}.ev2{background:var(--card,light-dark(#fff,#151d33));border:1px solid var(--line);border-radius:20px;padding:16px 16px 14px;box-shadow:0 6px 18px rgba(13,42,107,.07)}.evh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.evh b{display:block;font-family:"Barlow Condensed";font-size:24px;line-height:1;letter-spacing:.01em}.evh small{display:block;font-size:13px;color:var(--mute);margin-top:3px}.chip{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap;background:light-dark(#eef2fb,#1c2640);color:var(--mute)}.chip.up{background:rgba(46,158,106,.14);color:#1f7a50}.chip.dn{background:rgba(217,31,42,.12);color:#c41824}.evd{font-size:12.5px;color:var(--mute);margin:10px 0 10px}.evv{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:12px 0 10px}.evv strong{font-family:"Barlow Condensed";font-size:40px;line-height:.9}.evv>span{font-size:16px;font-weight:600;color:var(--mute)}.evv small{flex-basis:100%;font-size:12px;color:var(--mute)}.evb{display:grid;gap:7px}.evb>div{display:grid;grid-template-columns:106px minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:13px}.evb span{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.evb .tr{height:10px;border-radius:999px;background:light-dark(#eef2fb,#1c2640);overflow:hidden}.evb i{display:block;height:100%;border-radius:999px}.evb .me i{background:linear-gradient(90deg,#d91f2a,#ff5a5f)}.evb .pv i{background:#5b7fd1}.evb .eq i{background:light-dark(#b8c6e6,#3a4a75)}.evb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}.evb .me span,.evb .me em{color:inherit;font-weight:700}
 .ev:first-of-type{border-top:0}
 .ev .bars{display:grid;gap:4px;margin-top:8px}
 .ev .bars div{display:grid;grid-template-columns:70px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13.5px}
@@ -198,6 +198,7 @@ details.ec h4{margin:10px 0 4px;font-size:16px}details.ec ol{margin:0;padding-le
 {
 const TDESC={'CMJ':'Altura de salto','IMTP':'Fuerza isométrica máxima','10 m':'Sprint 10 m · tiempo','30 m':'Sprint 30 m · tiempo','Yo-Yo':'Resistencia intermitente · nivel','Salto horizontal':'Distancia de salto','1000 m':'Carrera 1000 m · tiempo'};
 const tDesc=t=>(TDESC[t.name||t.k]||'')+(t.u&&t.u!=='nivel'?` (${t.u})`:'');
+const SPOS=p=>({'Ala (Lado Abierto)':'ala','Ala (Lado Ciego)':'ala','Pilar Izquierdo':'pilar izq.','Pilar Derecho':'pilar der.','Wing (Izquierdo)':'wing izq.','Wing (Derecho)':'wing der.','Segunda Línea':'2ª línea','Primer Centro':'1er centro','Segundo Centro':'2º centro','Medio Scrum':'medio scrum'}[p]||String(p||'').toLowerCase());
 const cH=c=>c.m?c.h:(c.h==='Individual'?'Individual':'Club con PF · '+c.h+' hs');
 const DAYS=['dom','lun','mar','mié','jue','vie','sáb'];
 const fmtD=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
@@ -492,10 +493,12 @@ function viewEval(){
  const fd=x=>x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(2,4);
  const rows=Object.entries(T).map(([name,t])=>{
   const a=t.d[me_.id];if(!a||!a.length)return null;
-  const lat=Object.values(t.d).map(x=>x[x.length-1][1]);
-  const eq=+(lat.reduce((x,y)=>x+y,0)/lat.length).toFixed(2);
+  const PP=(window.DB&&DB.players)||[],mp=me_.pos,pz=id=>{const x=PP.find(q=>String(q.id)===String(id));return x&&x.pos};
+  const mates=mp?Object.keys(t.d).filter(i=>String(i)!==String(me_.id)&&pz(i)===mp):[];
+  const pool=mates.length?mates:Object.keys(t.d),lat=pool.map(i=>t.d[i][t.d[i].length-1][1]);
+  const eq=+(lat.reduce((x,y)=>x+y,0)/lat.length).toFixed(2),eqL=mates.length?'Prom. '+SPOS(mp):'Plantel',eqN=lat.length;
   const act=a[a.length-1],prev=a.length>1?a[a.length-2]:null;
-  return{name,u:t.u,hi:t.hi,act,prev,eq,n:a.length};
+  return{name,u:t.u,hi:t.hi,act,prev,eq,eqL,eqN,n:a.length};
  }).filter(Boolean);
  const withPrev=rows.filter(r=>r.prev);
  const better=withPrev.filter(r=>r.hi?r.act[1]>r.prev[1]:r.act[1]<r.prev[1]).length;
@@ -511,8 +514,8 @@ function viewEval(){
   <div class="evd">Última toma ${fd(e.act[0])}</div>
   <div class="evb"><div class="me"><span>Última</span><div class="tr"><i style="width:${pct(e.act[1])}%"></i></div><em>${fmtv(e.act[1])}</em></div>
   ${e.prev?`<div class="pv"><span>${fd(e.prev[0])}</span><div class="tr"><i style="width:${pct(e.prev[1])}%"></i></div><em>${fmtv(e.prev[1])}</em></div>`:''}
-  <div class="eq"><span>Plantel</span><div class="tr"><i style="width:${pct(e.eq)}%"></i></div><em>${fmtv(e.eq)}</em></div></div></div>`}).join('')}</div>
-  <p class="note">Mejor valor de cada fecha. En tiempos (10 m, 30 m, 1000 m) menos es mejor. Plantel = promedio de la última toma de cada jugador.</p>
+  <div class="eq" title="${esc(e.eqL)}: promedio de la última toma de ${e.eqN} jugadores"><span>${esc(e.eqL)}</span><div class="tr"><i style="width:${pct(e.eq)}%"></i></div><em>${fmtv(e.eq)}</em></div></div></div>`}).join('')}</div>
+  <p class="note">Mejor valor de cada fecha. En tiempos (10 m, 30 m, 1000 m) menos es mejor. Prom. = promedio de la última toma de los jugadores de tu mismo puesto (si nadie más de tu puesto hizo el test, se usa todo el plantel).</p>
   <p class="sheet">Datos reales de PRUEBAS DE RENDIMIENTO PUCARÁ</p>`
   :`<div class="card"><p style="margin:0">No encontramos tus evaluaciones en la planilla. Si ya hiciste tests, avisale al preparador físico para que revise cómo figura tu nombre.</p></div>`;
  shell(inner,hello);

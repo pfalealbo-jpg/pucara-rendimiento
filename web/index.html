@@ -337,11 +337,13 @@ function spark(t,a){
 }
 const TDESC={'CMJ':'Altura de salto','IMTP':'Fuerza isométrica máxima','10 m':'Sprint 10 m · tiempo','30 m':'Sprint 30 m · tiempo','Yo-Yo':'Resistencia intermitente · nivel','Salto horizontal':'Distancia de salto','1000 m':'Carrera 1000 m · tiempo'};
 const tDesc=t=>(TDESC[t.k||t.name]||'')+(t.u&&t.u!=='nivel'?` (${t.u})`:'');
-function tHead(t,a,k){
+const SPOS=p=>({'Ala (Lado Abierto)':'ala','Ala (Lado Ciego)':'ala','Pilar Izquierdo':'pilar izq.','Pilar Derecho':'pilar der.','Wing (Izquierdo)':'wing izq.','Wing (Derecho)':'wing der.','Segunda Línea':'2ª línea','Primer Centro':'1er centro','Segundo Centro':'2º centro','Medio Scrum':'medio scrum'}[p]||String(p||'').toLowerCase());
+const posAvg=(t,p)=>{const m=p&&p.pos?DBP.filter(x=>x.id!==p.id&&x.pos===p.pos&&t.d[x.id]&&t.d[x.id].length):[];if(!m.length)return null;const v=m.map(x=>t.d[x.id][t.d[x.id].length-1][1]);return{v:+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2),n:v.length,pos:p.pos}};
+function tHead(t,a,k,p){
  const l=a[k],pr=k>0?a[k-1]:null,dif=pr?l[1]-pr[1]:null,good=dif===null?null:t.hi?dif>0:dif<0;
  const all=Object.values(t.d).map(x=>x[x.length-1][1]),pc=Math.round(all.filter(v=>t.hi?v<=l[1]:v>=l[1]).length/all.length*100);
  return`<div class="th"><div class="meta" style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--ink)">${esc(t.k)} <span class="tdsc">· ${esc(tDesc(t))}</span></b><span>${k<a.length-1?'Toma del ':''}${fd(l[0])}</span></div>
-   <div class="meta">${dif===null?'Primera toma':`<span class="delta ${good?'up':'dn'}">${dif>0?'+':''}${+dif.toFixed(2)}</span> vs ${fd(pr[0])}`} · percentil ${pc}</div>
+   <div class="meta">${dif===null?'Primera toma':`<span class="delta ${good?'up':'dn'}">${dif>0?'+':''}${+dif.toFixed(2)}</span> vs ${fd(pr[0])}`} · percentil ${pc}${(q=>q?` · <span title="Promedio de la última toma de ${q.n} jugadores de su puesto">prom. ${esc(SPOS(q.pos))} ${q.v}</span>`:'')(posAvg(t,p))}</div>
    <div class="pct"><i style="width:${pc}%"></i></div></div>`;
 }
 function prof(id){
@@ -351,10 +353,10 @@ function prof(id){
  <div class="prof"><div class="card id"><div class="av">${esc(ini(p.n))}</div><div><h2 style="font-size:30px">${esc(p.n)}</h2><p class="meta" style="margin:6px 0 0">${esc(p.pos||'Sin puesto')}${p.pos2?' · alternativo '+esc(p.pos2):''}</p></div>
   <div class="facts"><div><b>${p.peso??'·'}</b><span>kg</span></div><div><b>${p.alt??'·'}</b><span>cm</span></div><div><b>${T.length}</b><span>tests con datos</span></div><div><b>${T.reduce((a,t)=>a+hist(t,p.id).length,0)}</b><span>tomas en total</span></div></div></div>
  <div class="card"><h3>Evaluaciones</h3><p class="sub">Último valor, cambio contra la toma anterior y posición en el plantel (percentil: 100 es el mejor).</p>
-  ${T.length?`<div class="tests">${T.map(t=>{const a=hist(t,p.id);return`<div class="tcard" data-k="${esc(t.k)}">${tHead(t,a,a.length-1)}${spark(t,a)}</div>`}).join('')}</div>`:'<p>Todavía no tiene evaluaciones en la planilla, o su nombre figura distinto en las pestañas de tests.</p>'}
+  ${T.length?`<div class="tests">${T.map(t=>{const a=hist(t,p.id);return`<div class="tcard" data-k="${esc(t.k)}">${tHead(t,a,a.length-1,p)}${spark(t,a)}</div>`}).join('')}</div>`:'<p>Todavía no tiene evaluaciones en la planilla, o su nombre figura distinto en las pestañas de tests.</p>'}
  </div></div>`;
  $('pprof').querySelectorAll('.tcard').forEach(c=>{const t=TESTS.find(x=>x.k===c.dataset.k),a=hist(t,p.id);
-  c.querySelectorAll('.spk i[data-i]').forEach(d=>{const go=()=>{c.querySelector('.th').outerHTML=tHead(t,a,+d.dataset.i);c.querySelectorAll('.spk i').forEach(x=>x.classList.toggle('last',x===d))};d.onclick=go;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})});
+  c.querySelectorAll('.spk i[data-i]').forEach(d=>{const go=()=>{c.querySelector('.th').outerHTML=tHead(t,a,+d.dataset.i,p);c.querySelectorAll('.spk i').forEach(x=>x.classList.toggle('last',x===d))};d.onclick=go;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})});
 }
 
 /* Radar: jugador vs promedio del puesto, mes elegido */
