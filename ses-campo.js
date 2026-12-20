@@ -96,7 +96,7 @@ const w1=s=>String(s||'').split(/[\s(]/)[0];
 function find(f,h){
  const L=(window.SESIONES||[]).filter(s=>s.f===f);if(!L.length)return null;
  const byH=L.find(x=>x.h&&h&&x.h===h);if(byH)return byH;
- const W=window.SEMANA,lun=W&&new Date(W.lunes+'T00:00'),d=new Date(f+'T00:00');
+ const d=new Date(f+'T00:00'),WS=window.SEMANAS||[window.SEMANA].filter(Boolean),W=WS.find(w=>{const k=(d-new Date(w.lunes+'T00:00'))/864e5;return k>=0&&k<7})||window.SEMANA,lun=W&&new Date(W.lunes+'T00:00');
  const di=lun?Math.round((d-lun)/864e5):-1,cs=W?(W.campo||[]).filter(c=>c.d===di):[];
  const c=cs.find(x=>x.h===h),t=c?String(c.t||'').toUpperCase():'';
  const sinH=L.filter(x=>!x.h);
