@@ -476,7 +476,7 @@ function viewCampo(){
   return`<div class="day${+d===+today?' today':''}"><div class="dt"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div><div>
   ${cs.map(c=>`<div style="margin-bottom:8px"><div class="row"><h3>${esc(c.t)}</h3><span class="mute">${c.m?'':'Campo · '}${esc(cH(c))}${c.l?' · '+esc(c.l):''}</span></div><div class="mute">${esc(c.o)}</div>${window.sesResumen?sesResumen(iso(d),c.h,myG,myL):''}</div>`).join('')}
   ${g?`<div class="mute">Gimnasio · Fuerza ${esc(g.dia)} · ${esc(g.tipo)}${club?' · en el club '+esc(W.gymHora):' · individual, por su cuenta'}</div>`:''}
-  ${!cs.length&&!g?'<div class="mute">Descanso</div>':''}</div></div>`}).join('')}</div>
+  ${!cs.length&&!g?'<div class="mute">Descanso</div>':''}</div></div>`}).join('')}</div>${window.sesAcum?sesAcum(W.lunes,myG):''}
   <p class="sheet">Planilla ORGANIZACIÓN SEMANAL, la misma que usa la web</p>`;
  shell(inner,hello);
  const cw=document.getElementById('cwk');if(cw)cw.onchange=e=>{CW=e.target.value;render()};
