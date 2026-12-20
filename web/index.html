@@ -137,6 +137,7 @@ td small.pc{display:block;font-size:10.5px;font-weight:600;color:var(--mute);mar
 .spk span{position:absolute;bottom:0;transform:translateX(-50%);font-size:11.5px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .pct{height:8px;border-radius:5px;background:var(--soft);margin-top:10px;overflow:hidden}
 .pct i{display:block;height:100%;background:linear-gradient(90deg,var(--blue2),var(--red))}
+.spk .sln{animation:sdr 1s ease-out both}.spk svg{animation:srv 1s cubic-bezier(.2,.8,.2,1) both}.spk .sref{stroke:var(--red);stroke-width:1.4;stroke-dasharray:4 4;opacity:.6}.spk .sreft{position:absolute;right:0;transform:translateY(calc(-100% - 2px));font:600 10.5px Inter,sans-serif;font-style:normal;color:var(--red);opacity:.85;white-space:nowrap}.spk i{box-shadow:0 0 0 2.5px var(--card2);transition:transform .15s}.spk i:hover{transform:translate(-50%,-50%) scale(1.35)}.spk i.last{box-shadow:0 0 0 3px var(--card2),0 2px 8px rgba(217,31,42,.5)}.spk i,.spk b{animation:sfd .4s ease-out .8s both}.pct i{animation:pgr .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}@keyframes srv{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes sfd{from{opacity:0}to{opacity:1}}@keyframes pgr{from{transform:scaleX(0)}to{transform:scaleX(1)}}@media (prefers-reduced-motion:reduce){.spk svg,.spk i,.spk b,.pct i{animation:none}}
 .delta{font-weight:700}
 .up{color:var(--ok)}.dn{color:var(--bad)}
 .back{display:inline-flex;align-items:center;gap:6px;color:light-dark(#1f4fb0,#9db9ff);font-weight:600;text-decoration:none;margin-bottom:14px;min-height:44px}
@@ -329,11 +330,14 @@ function plist(){
  $('psub').textContent=`${DBP.length} jugadores en DATOS DE JUGADORES M19 2027. Tocá uno para ver su ficha y evolución.`;
  $('players').innerHTML=L.map(p=>{const n=nTests(p.id);return`<a class="pc" href="#jugador-${p.id}"><div class="av">${esc(ini(p.n))}</div><div><b>${esc(p.n)}</b><span>${esc(p.pos||'Sin puesto')}</span></div><span class="badge${n?'':' no'}">${n?n+' tests':'sin tests'}</span></a>`}).join('')||'<p class="meta">No hay jugadores con ese filtro.</p>';
 }
-function spark(t,a){
+function spark(t,a,p){
  if(a.length<2)return'';
- const vs=a.map(x=>x[1]),mx=Math.max(...vs),mn=Math.min(...vs),r=mx-mn||1,n=a.length,lg=n<=4;
- const pts=a.map((x,i)=>[(lg?10:6)+i*(lg?80:88)/(n-1),6+(t.hi?(mx-x[1]):(x[1]-mn))/r*88]);
- const m=n>6;return`<div class="spk${m?' many':''}"><div class="pl"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--blue3)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>${pts.map((p,i)=>`<i class="${i===n-1?'last':''}" data-i="${i}" role="button" tabindex="0" aria-label="Ver ${fd(a[i][0])}: ${a[i][1]}" style="left:${p[0]}%;top:${p[1]}%"></i><b class="${m&&i%2&&p[1]<80?'dn':''}" style="left:${p[0]}%;top:${p[1]}%">${a[i][1]}</b>`).join('')}</div>${pts.map((p,i)=>`<span class="${m&&i%2?'alt':''}" style="left:${p[0]}%">${lg?fd(a[i][0]):fd(a[i][0]).slice(0,5)}</span>`).join('')}</div>`;
+ const q=typeof posAvg==='function'?posAvg(t,p):null;
+ const vs=a.map(x=>x[1]).concat(q?[q.v]:[]),mx=Math.max(...vs),mn=Math.min(...vs),r=mx-mn||1,n=a.length,lg=n<=4;
+ const Y=v=>6+(t.hi?(mx-v):(v-mn))/r*88;
+ const pts=a.map((x,i)=>[(lg?10:6)+i*(lg?80:88)/(n-1),Y(x[1])]),gid='sg'+String(t.k).replace(/[^a-z0-9]/gi,''),yq=q?Y(q.v):null;
+ const ln=pts.map(p=>p.join(',')).join(' ');
+ const m=n>6;return`<div class="spk${m?' many':''}"><div class="pl"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b6fd8" stop-opacity=".3"/><stop offset="1" stop-color="#3b6fd8" stop-opacity="0"/></linearGradient><linearGradient id="${gid}l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d2a6b"/><stop offset="1" stop-color="#3b6fd8"/></linearGradient></defs>${q?`<line class="sref" x1="0" x2="100" y1="${yq}" y2="${yq}" vector-effect="non-scaling-stroke"/>`:''}<polygon class="sar" points="${ln} ${pts[n-1][0]},106 ${pts[0][0]},106" fill="url(#${gid})"/><polyline class="sln" points="${ln}" fill="none" stroke="url(#${gid}l)" stroke-width="2.8" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>${q?`<em class="sreft" style="top:${yq}%">prom. ${esc(SPOS(q.pos))} ${q.v}</em>`:''}${pts.map((p,i)=>`<i class="${i===n-1?'last':''}" data-i="${i}" role="button" tabindex="0" aria-label="Ver ${fd(a[i][0])}: ${a[i][1]}" style="left:${p[0]}%;top:${p[1]}%"></i><b class="${m&&i%2&&p[1]<80?'dn':''}" style="left:${p[0]}%;top:${p[1]}%">${a[i][1]}</b>`).join('')}</div>${pts.map((p,i)=>`<span class="${m&&i%2?'alt':''}" style="left:${p[0]}%">${lg?fd(a[i][0]):fd(a[i][0]).slice(0,5)}</span>`).join('')}</div>`;
 }
 const TDESC={'CMJ':'Altura de salto','IMTP':'Fuerza isométrica máxima','10 m':'Sprint 10 m · tiempo','30 m':'Sprint 30 m · tiempo','Yo-Yo':'Resistencia intermitente · nivel','Salto horizontal':'Distancia de salto','1000 m':'Carrera 1000 m · tiempo'};
 const tDesc=t=>(TDESC[t.k||t.name]||'')+(t.u&&t.u!=='nivel'?` (${t.u})`:'');
@@ -353,7 +357,7 @@ function prof(id){
  <div class="prof"><div class="card id"><div class="av">${esc(ini(p.n))}</div><div><h2 style="font-size:30px">${esc(p.n)}</h2><p class="meta" style="margin:6px 0 0">${esc(p.pos||'Sin puesto')}${p.pos2?' · alternativo '+esc(p.pos2):''}</p></div>
   <div class="facts"><div><b>${p.peso??'·'}</b><span>kg</span></div><div><b>${p.alt??'·'}</b><span>cm</span></div><div><b>${T.length}</b><span>tests con datos</span></div><div><b>${T.reduce((a,t)=>a+hist(t,p.id).length,0)}</b><span>tomas en total</span></div></div></div>
  <div class="card"><h3>Evaluaciones</h3><p class="sub">Último valor, cambio contra la toma anterior y posición en el plantel (percentil: 100 es el mejor).</p>
-  ${T.length?`<div class="tests">${T.map(t=>{const a=hist(t,p.id);return`<div class="tcard" data-k="${esc(t.k)}">${tHead(t,a,a.length-1,p)}${spark(t,a)}</div>`}).join('')}</div>`:'<p>Todavía no tiene evaluaciones en la planilla, o su nombre figura distinto en las pestañas de tests.</p>'}
+  ${T.length?`<div class="tests">${T.map(t=>{const a=hist(t,p.id);return`<div class="tcard" data-k="${esc(t.k)}">${tHead(t,a,a.length-1,p)}${spark(t,a,p)}</div>`}).join('')}</div>`:'<p>Todavía no tiene evaluaciones en la planilla, o su nombre figura distinto en las pestañas de tests.</p>'}
  </div></div>`;
  $('pprof').querySelectorAll('.tcard').forEach(c=>{const t=TESTS.find(x=>x.k===c.dataset.k),a=hist(t,p.id);
   c.querySelectorAll('.spk i[data-i]').forEach(d=>{const go=()=>{c.querySelector('.th').outerHTML=tHead(t,a,+d.dataset.i,p);c.querySelectorAll('.spk i').forEach(x=>x.classList.toggle('last',x===d))};d.onclick=go;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})});
