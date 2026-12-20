@@ -518,7 +518,7 @@ function vbtCard(pid,cls){
 function evChart(e,fmtv,fd){
  const a=e.all||[];if(a.length<2)return'';
  const W=320,H=120,L=14,R=14,T=22,B=22,n=a.length,vs=a.map(x=>x[1]).concat([e.eq]),mx=Math.max(...vs),mn=Math.min(...vs),r=mx-mn||1;
- const X=i=>L+i*(W-L-R)/(n-1),Y=v=>T+(e.hi?(mx-v):(v-mn))/r*(H-T-B);
+ const X=i=>L+i*(W-L-R)/(n-1),Y=v=>T+(mx-v)/r*(H-T-B);
  const chipOf=i=>{if(!i)return'primera toma|';const d=a[i][1]-a[i-1][1],g=e.hi?d>0:d<0;if(Math.abs(d)<0.005)return'= igual que la anterior|';return`${g?'▲':'▼'} ${d>0?'+':''}${TMS[e.name]?Math.round(d)+' s':fmtv(+d.toFixed(2))+' '+e.u}|${g?'up':'dn'}|vs ${fd(a[i-1][0])}`};
  const P=a.map((x,i)=>[X(i),Y(x[1])]),d=P.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
  const id='eg'+String(e.name).replace(/[^a-z0-9]/gi,''),ya=Y(e.eq).toFixed(1),show=i=>true;
