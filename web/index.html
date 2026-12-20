@@ -44,6 +44,7 @@ button,select,input{font:inherit}
 .wk small{font-size:13px;color:#c9d6f5;font-weight:500}
 .wk .today small{color:#5d6885}
 .wk b{font-family:Outfit;font-size:28px;line-height:1}
+.wk .wkh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.wk .wtag{font-style:normal;font-size:11px;font-weight:700;line-height:1;padding:4px 8px;border-radius:999px;white-space:nowrap}.wk .wtag.club{background:#d91f2a;color:#fff}.wk .wtag.ind{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.45)}.wk .today .wtag.ind{background:#eef2fb;color:#0b1530;border-color:#c9d3ea}
 .pill{font-size:13px;font-weight:600;border-radius:8px;padding:4px 8px;line-height:1.25}
 .p-gym{background:rgba(255,255,255,.95);color:var(--blue)}.today .p-gym{background:var(--blue);color:#fff}
 .p-campo{background:var(--blue3);color:#fff}
@@ -278,8 +279,9 @@ const LOAD=DBP.map(()=>Math.round(900+rnd()*1100));
 function week(){
  $('hsub').textContent=`M19 2027 · del ${f(dayN(0))} al ${f(dayN(6))}`;
  $('wk').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=dayN(i),g=GYM[i],cs=CAMPO.filter(x=>x.d===i);
-  return`<div class="${+d===+today?'today':''}"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b>
-  ${g?`<span class="pill ${g.club?'p-campo':'p-gym'}${g.p?' tc tc-'+esc(g.p.tipo):''}">Gimnasio · ${esc(g.t)}${g.p?' · '+esc(g.p.tipo):''}${g.club?' · Club con PF '+GYMH:' · Individual'}</span>`:''}${cs.map(c=>`<span class="pill ${c.m?'p-partido':'p-campo'}">Campo · ${esc(c.t)} · ${esc(cH(c))}</span>`).join('')}${!g&&!cs.length?'<span class="pill p-off">Descanso</span>':''}</div>`}).join('');
+  const cl=(g&&g.club)||cs.some(c=>!c.m&&c.h!=='Individual'),ind=(g&&!g.club)||cs.some(c=>!c.m&&c.h==='Individual');
+  return`<div class="${+d===+today?'today':''}"><small>${DAYS[d.getDay()]}</small><span class="wkh"><b>${d.getDate()}</b>${cl?'<em class="wtag club">Club con PF</em>':''}${ind?'<em class="wtag ind">Individual</em>':''}</span>
+  ${g?`<span class="pill ${g.club?'p-campo':'p-gym'}${g.p?' tc tc-'+esc(g.p.tipo):''}">Gimnasio · ${esc(g.t)}${g.p?' · '+esc(g.p.tipo):''}${g.club?' · '+GYMH+' hs':''}</span>`:''}${cs.map(c=>`<span class="pill ${c.m?'p-partido':'p-campo'}">Campo · ${esc(c.t)}${c.m?' · '+esc(c.h):c.h!=='Individual'?' · '+esc(c.h)+' hs':''}</span>`).join('')}${!g&&!cs.length?'<span class="pill p-off">Descanso</span>':''}</div>`}).join('');
 }
 function agenda(){
  const it=[];
