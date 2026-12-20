@@ -261,7 +261,7 @@ const nTests=id=>TESTS.filter(t=>hist(t,id).length).length;
 /* Gimnasio: planilla PLANIFICACIÓN DE FUERZA M19 2027 (plan.js). Días y lugar: ORGANIZACIÓN SEMANAL */
 const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const PL=window.PLAN||[],CLUB=Object.fromEntries((SEM.gymClub||[1,4]).map(i=>[i,1])),GYM={};
-[0,1,2,4].forEach(i=>{const p=PL.find(x=>x.date===isoD(dayN(i)));GYM[i]={club:CLUB[i],t:p?`Fuerza · ${p.dia}`:'Fuerza',p,ex:p?p.ex:[]}});
+(()=>{const g=PL.map(x=>Math.round((new Date(x.date+'T00:00')-mon)/864e5)).filter(i=>i>=0&&i<7);return g.length?g:[0,1,2,4]})().forEach(i=>{const p=PL.find(x=>x.date===isoD(dayN(i)));GYM[i]={club:CLUB[i],t:p?`Fuerza · ${p.dia}`:'Fuerza',p,ex:p?p.ex:[]}});
 const GYMH=SEM.gymHora||'18:30';
 const CAMPO=SEM.campo||[
  

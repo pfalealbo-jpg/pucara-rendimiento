@@ -1,6 +1,6 @@
 /* Semana de entrenamiento: planilla ORGANIZACIÓN SEMANAL. Lo usan la web y la app. */
 window.SEMANA={
- lunes:'2026-12-14',
+ lunes:'2026-12-21',
  gymHora:'18:30',
  gymClub:[1,4],
  campo:[
