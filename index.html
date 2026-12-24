@@ -181,7 +181,7 @@ details.ec h4{margin:10px 0 4px;font-size:16px}details.ec ol{margin:0;padding-le
 .days button[aria-pressed="true"]{background:#fff;border:3px solid #000;padding:6px 4px}
 .days button[aria-pressed="true"] b{font-size:18px;text-decoration:underline;text-underline-offset:3px}
 .days button[aria-pressed="true"] span{font-size:15px;font-weight:700}.days button[aria-pressed="true"] small{font-size:13px;color:#000}
-.cdays button small{text-transform:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.days button.cclub{background:#e3f2fd;border-color:#7cb9e8}.days button.cclub[aria-pressed="true"]{background:#e3f2fd;border-color:#000}
+.cdays button{flex:0 1 160px}.cdays button small{text-transform:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.days button.cclub{background:#e3f2fd;border-color:#7cb9e8}.days button.cclub[aria-pressed="true"]{background:#e3f2fd;border-color:#000}
 .days button:disabled{opacity:.5;cursor:default}
 .wks{display:block;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;min-height:48px;margin:0 0 12px}
 </style>
@@ -484,15 +484,15 @@ function viewCampo(){
  const act=campoDays(W,dN),selI=CD?act.find(i=>iso(dN(i))===CD):null;if(selI==null)CD=null;
  const dayList=ids=>campoDayCard(W,dN,myG,myL,ids);
  const DN=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
- const daysC=act.length?`<div class="days cdays" role="group" aria-label="Elegir día de campo"><button data-cd="" aria-pressed="${selI==null}"><b>Semana</b><span>${fmtD(dN(0))}–${fmtD(dN(6))}</span><small>Todos los días</small></button>${act.map(i=>{const d=dN(i),cs=W.campo.filter(c=>c.d===i),g=PL.find(x=>x.date===iso(d)),club=(g&&W.gymClub.includes(i))||cs.some(c=>!c.m&&c.h!=='Individual');const lb=cs.length?cs.map(c=>c.t.replace(/^[^:]+:\s*/,'')).join(' + '):'Gimnasio';return`<button class="${club?'cclub':''}" data-cd="${iso(d)}" aria-pressed="${selI===i}"><b>${DN[d.getDay()]}</b><span>${fmtD(d)}</span><small>${esc(lb)}</small></button>`}).join('')}</div>`:'';
+ const daysC=act.length?`<div class="days cdays" role="group" aria-label="Elegir día de campo">${act.map(i=>{const d=dN(i),cs=W.campo.filter(c=>c.d===i),g=PL.find(x=>x.date===iso(d)),club=(g&&W.gymClub.includes(i))||cs.some(c=>!c.m&&c.h!=='Individual');const lb=cs.length?cs.map(c=>c.t.replace(/^[^:]+:\s*/,'')).join(' + '):'Gimnasio';return`<button class="${club?'cclub':''}" data-cd="${iso(d)}" aria-pressed="${selI===i}"><b>${DN[d.getDay()]}</b><span>${fmtD(d)}</span><small>${esc(lb)}</small></button>`}).join('')}</div>`:'';
  const inner=(SEMS.length>1?`<select class="wks" id="cwk" aria-label="Elegir semana">${SEMS.slice().reverse().map(x=>`<option value="${x.lunes}"${x.lunes===W.lunes?' selected':''}>${wkLbl(x.lunes,SEMS[SEMS.length-1].lunes)}</option>`).join('')}</select>`:'')+daysC+(selI!=null?dayList([selI]):'')+resCard()+(window.sesSemana?sesSemana(W.lunes,myG,myL):'')+(selI==null?dayList([0,1,2,3,4,5,6]):'')+`${window.sesAcum?sesAcum(W.lunes,myG):''}
   <p class="sheet">Planilla ORGANIZACIÓN SEMANAL, la misma que usa la web</p>`;
  shell(inner,hello);
  const cw=document.getElementById('cwk');if(cw)cw.onchange=e=>{CW=e.target.value;CD=null;render()};
- document.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{CD=b.dataset.cd||null;render()});
+ document.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{CD=CD===b.dataset.cd?null:b.dataset.cd;render()});
 }
 function campoDays(W,dN){
- return[0,1,2,3,4,5,6].filter(i=>W.campo.some(c=>c.d===i)||PL.some(x=>x.date===iso(dN(i))));
+ return[0,1,2,3,4,5,6].filter(i=>W.campo.some(c=>c.d===i));
 }
 function campoDayCard(W,dN,myG,myL,ids){
  return`<div class="card">${ids.map(i=>{const d=dN(i),cs=W.campo.filter(c=>c.d===i),g=PL.find(x=>x.date===iso(d)),club=W.gymClub.includes(i);
