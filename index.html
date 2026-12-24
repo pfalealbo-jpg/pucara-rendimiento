@@ -181,6 +181,7 @@ details.ec h4{margin:10px 0 4px;font-size:16px}details.ec ol{margin:0;padding-le
 .days button[aria-pressed="true"]{background:#fff;border:3px solid #000;padding:6px 4px}
 .days button[aria-pressed="true"] b{font-size:18px;text-decoration:underline;text-underline-offset:3px}
 .days button[aria-pressed="true"] span{font-size:15px;font-weight:700}.days button[aria-pressed="true"] small{font-size:13px;color:#000}
+.cdays button small{text-transform:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.days button.cclub{background:#e3f2fd;border-color:#7cb9e8}.days button.cclub[aria-pressed="true"]{background:#e3f2fd;border-color:#000}
 .days button:disabled{opacity:.5;cursor:default}
 .wks{display:block;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;min-height:48px;margin:0 0 12px}
 </style>
@@ -236,7 +237,7 @@ const PL=(window.PLAN||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
 const wkOf=s=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
 const SEMS=(window.SEMANAS||[window.SEMANA].filter(Boolean)).slice().sort((a,b)=>a.lunes<b.lunes?-1:1);
 const wkLbl=(l,cur)=>{const a=new Date(l+'T00:00'),b=new Date(a);b.setDate(a.getDate()+6);return`Semana del ${fmtD(a)} al ${fmtD(b)}${l===cur?' (actual)':''}`};
-let CW=null;
+let CW=null,CD=null;
 let SES=null;
 function setSes(dt){SES=PL.find(x=>x.date===dt)||PL.find(x=>x.date>=iso(today))||PL[PL.length-1]||null;
 SHEET.Plan_Gimnasio=!SES?[]:SES.ex.map(e=>({v:e.v||'',nc:e.nc||0,bloque:e.k,ej:e.n,series:e.s,reps:e.r,carga:e.rir,desc:'',nota:[e.pat&&'Cluster por serie: '+e.pat,e.note?(/^CLUSTER/i.test(e.note)?e.note:'+ '+e.note):''].filter(Boolean).join(' · ')}))}
@@ -480,14 +481,25 @@ function viewCampo(){
  const mon=new Date(W.lunes+'T00:00'),dN=n=>{const d=new Date(mon);d.setDate(mon.getDate()+n);return d};
  const hello=`<p>Semana del ${fmtD(dN(0))} al ${fmtD(dN(6))}</p><h1>Planificación de campo</h1>`;
  const myJ=window.RES&&RES.jug.find(x=>String(x.id)===String(S.user)),myG=myJ&&myJ.g,myL=myJ&&window.sesLinea?sesLinea(myJ.id):null;
- const inner=(SEMS.length>1?`<select class="wks" id="cwk" aria-label="Elegir semana">${SEMS.slice().reverse().map(x=>`<option value="${x.lunes}"${x.lunes===W.lunes?' selected':''}>${wkLbl(x.lunes,SEMS[SEMS.length-1].lunes)}</option>`).join('')}</select>`:'')+resCard()+(window.sesSemana?sesSemana(W.lunes,myG,myL):'')+`<div class="card">${[0,1,2,3,4,5,6].map(i=>{const d=dN(i),cs=W.campo.filter(c=>c.d===i),g=PL.find(x=>x.date===iso(d)),club=W.gymClub.includes(i);
+ const act=campoDays(W,dN),selI=CD?act.find(i=>iso(dN(i))===CD):null;if(selI==null)CD=null;
+ const dayList=ids=>campoDayCard(W,dN,myG,myL,ids);
+ const DN=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+ const daysC=act.length?`<div class="days cdays" role="group" aria-label="Elegir día de campo"><button data-cd="" aria-pressed="${selI==null}"><b>Semana</b><span>${fmtD(dN(0))}–${fmtD(dN(6))}</span><small>Todos los días</small></button>${act.map(i=>{const d=dN(i),cs=W.campo.filter(c=>c.d===i),g=PL.find(x=>x.date===iso(d)),club=(g&&W.gymClub.includes(i))||cs.some(c=>!c.m&&c.h!=='Individual');const lb=cs.length?cs.map(c=>c.t.replace(/^[^:]+:\s*/,'')).join(' + '):'Gimnasio';return`<button class="${club?'cclub':''}" data-cd="${iso(d)}" aria-pressed="${selI===i}"><b>${DN[d.getDay()]}</b><span>${fmtD(d)}</span><small>${esc(lb)}</small></button>`}).join('')}</div>`:'';
+ const inner=(SEMS.length>1?`<select class="wks" id="cwk" aria-label="Elegir semana">${SEMS.slice().reverse().map(x=>`<option value="${x.lunes}"${x.lunes===W.lunes?' selected':''}>${wkLbl(x.lunes,SEMS[SEMS.length-1].lunes)}</option>`).join('')}</select>`:'')+daysC+(selI!=null?dayList([selI]):'')+resCard()+(window.sesSemana?sesSemana(W.lunes,myG,myL):'')+(selI==null?dayList([0,1,2,3,4,5,6]):'')+`${window.sesAcum?sesAcum(W.lunes,myG):''}
+  <p class="sheet">Planilla ORGANIZACIÓN SEMANAL, la misma que usa la web</p>`;
+ shell(inner,hello);
+ const cw=document.getElementById('cwk');if(cw)cw.onchange=e=>{CW=e.target.value;CD=null;render()};
+ document.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{CD=b.dataset.cd||null;render()});
+}
+function campoDays(W,dN){
+ return[0,1,2,3,4,5,6].filter(i=>W.campo.some(c=>c.d===i)||PL.some(x=>x.date===iso(dN(i))));
+}
+function campoDayCard(W,dN,myG,myL,ids){
+ return`<div class="card">${ids.map(i=>{const d=dN(i),cs=W.campo.filter(c=>c.d===i),g=PL.find(x=>x.date===iso(d)),club=W.gymClub.includes(i);
   return`<div class="day${+d===+today?' today':''}"><div class="dt"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b>${(g&&club)||cs.some(c=>!c.m&&c.h!=='Individual')?'<em class="dtag club">Club con PF</em>':''}${(g&&!club)||cs.some(c=>!c.m&&c.h==='Individual')?'<em class="dtag ind">Individual</em>':''}</div><div>
   ${cs.map(c=>`<div style="margin-bottom:8px"><div class="row"><h3>${esc(c.t)}</h3><span class="mute">${c.m?'':'Campo · '}${esc(cH(c))}${c.l?' · '+esc(c.l):''}</span></div><div class="mute">${esc(c.o)}</div>${window.sesResumen?sesResumen(iso(d),c.h,myG,myL,c.t):''}</div>`).join('')}
   ${g?`<div class="mute">Gimnasio · Fuerza ${esc(g.dia)} · ${esc(g.tipo)}${club?' · Club con PF '+esc(W.gymHora):' · Individual'}</div>`:''}
-  ${!cs.length&&!g?'<div class="mute">Descanso</div>':''}</div></div>`}).join('')}</div>${window.sesAcum?sesAcum(W.lunes,myG):''}
-  <p class="sheet">Planilla ORGANIZACIÓN SEMANAL, la misma que usa la web</p>`;
- shell(inner,hello);
- const cw=document.getElementById('cwk');if(cw)cw.onchange=e=>{CW=e.target.value;render()};
+  ${!cs.length&&!g?'<div class="mute">Descanso</div>':''}</div></div>`}).join('')}</div>`;
 }
 
 /* ===== Evaluaciones ===== */
