@@ -13,7 +13,7 @@ window.SEMANAS=[
   {d:3,h:'Individual',t:'Resistencia: Fartlek',o:'Carrera continua con cambios de ritmo',parts:[]}
  ]},
  {lunes:'2026-12-28',gymHora:'18:30',gymClub:[],campo:[
-  {d:1,h:'Individual',t:'Resistencia: RSA',o:'Sprints repetidos (Repeated Sprint Ability)',parts:[]},
+  {d:1,h:'Individual',t:'RSA',o:'Sprints repetidos (Repeated Sprint Ability)',parts:[]},
   {d:3,h:'Individual',t:'Velocidad: ACC+ ACC− COD',o:'Aceleración, desaceleración y cambio de dirección',parts:[]},
   {d:3,h:'Individual',t:'Resistencia: Fartlek',o:'Carrera continua con cambios de ritmo',parts:[]}
  ]}
